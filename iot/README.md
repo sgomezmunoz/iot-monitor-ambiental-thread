@@ -233,9 +233,9 @@ $ACT,<nodo>,<v>,<err>*CS                      p. ej. $ACT,03,1,0*CS
 
 | Placa | ML-EID |
 |---|---|
-| C6 #1 coordinador | _pendiente_ |
-| C6 #2 gabinete 2 | _pendiente_ |
-| C6 #3 ventilador | _pendiente_ |
+| C6 #1 coordinador (MAC 98:a3:16:98:0e:a4, flash 16 MB) | `fd4e:f649:6e94:4db7:360b:653:c04c:71dd` |
+| C6 #2 gabinete 2 (MAC 40:4c:ca:44:f8:08) | `fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94` |
+| C6 #3 ventilador (MAC 20:6e:f1:13:a4:7c) | `fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7` |
 
 La ML-EID no cambia mientras el dataset sea el mismo. Si se forma una red nueva, hay que volver a anotarlas.
 
