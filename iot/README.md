@@ -99,7 +99,7 @@ Comandos del grupo `envmon`:
 | `envmon log on\|off` | Imprime cada lectura |
 | `envmon inject <C> [<HR>]` | Pasa una lectura inventada por los controles |
 
-Con `inject` se puede forzar la regla del ventilador, por ejemplo `envmon inject 21 55`. Ojo: en la placa con DHT22, la lectura inyectada sale como medición real (estado 0).
+`inject` sirve para probar los controles de plausibilidad, no la regla del ventilador: la siguiente lectura del sensor la reemplaza en 2 s. Para probar el ventilador, soplá sobre el DHT22 o usá la variante simulada (`roles/simulated.conf`), cuya humedad oscila 45 ± 6 %HR y cruza 50 y 47 %HR cada dos minutos; con lecturas simuladas el puente emite estado 4 y no mueve el ventilador, así que para la regla usá el sensor real o el coordinador simulado.
 
 ## 3. Formar la red Thread
 
@@ -141,10 +141,10 @@ ot coap observe <ML-EID C6 #2> env/air
 Deben llegar notificaciones con la carga CBOR `{"t", "h"}` en float16. La CLI no muestra el código CoAP, solo la carga en hexadecimal:
 
 ```
-coap response from fd..:..  OBS=12 with payload: a26174f94e106168f951c0
+coap response from fd..:.. OBS=12 with payload: a26174f94e106168f951c0
 ```
 
-Se notifica cuando la temperatura cambia más de 0,5 °C o la humedad más de 2 %HR (NON), y al menos cada 45 s (CON). Si el nodo no tiene una lectura de menos de 60 s, responde 5.03 con el texto `no fresh reading`; en hexadecimal, `6e6f2066726573682072656164696e67`.
+Se notifica cuando la temperatura cambia 0,5 °C o más, o la humedad 2 %HR o más (NON), y al menos cada 45 s (CON). Si el nodo no tiene una lectura de menos de 60 s, responde 5.03 con el texto `no fresh reading`; en hexadecimal, `6e6f2066726573682072656164696e67`.
 
 ```
 ot coap put <ML-EID C6 #3> act/fan con 1     # LED encendido, RGB blanco; respuesta a1617601
@@ -194,7 +194,7 @@ Las direcciones de `--gabinete` y `--ventilador` tienen que ser las que usa el s
 
 | Prueba | Cómo | Esperado |
 |---|---|---|
-| Regla del ventilador | Soplar sobre el DHT22 o usar `envmon inject 21 55`, luego `envmon inject 21 45` | `ACT,03,1,0` al pasar 50 %HR; `ACT,03,0,0` bajo 47 %HR. Entre 47 y 50 no cambia |
+| Regla del ventilador | Soplar sobre el DHT22 (sube la humedad) y esperar a que baje | `ACT,03,1,0` al pasar 50 %HR; `ACT,03,0,0` bajo 47 %HR. Entre 47 y 50 no cambia |
 | Latencia | Cronometrar desde la lectura que cruza el umbral hasta que se enciende el LED | < 5 s |
 | Sensor desconectado | Desconectar DATA del DHT22 | `NOD,02,...,1` en unos 60 s; vuelve a estado 0 sola al reconectar |
 | Nodo caído | Desenchufar el C6 #2 | `NOD,02,...,5` a los 60 s sin notificaciones; se recupera al volver |

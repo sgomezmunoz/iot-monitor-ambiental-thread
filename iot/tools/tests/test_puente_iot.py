@@ -447,5 +447,38 @@ class TestPuntaAPunta(unittest.TestCase):
         self.assertTrue(any("DTR y RTS en bajo" in e for e in eventos))
 
 
+class TestContratoFirmware(unittest.TestCase):
+    """Bytes que produce envmon_node (zcbor canónico, generados en el host)."""
+
+    def test_lectura_dht22(self):
+        m = p.decodificar_cbor(bytes.fromhex("a26174f94e206168f952a3"))
+        self.assertEqual(p.clasificar_lectura(m), (p.NOD_VALIDA, 2450, 5309))
+
+    def test_lectura_simulada_estado_4(self):
+        m = p.decodificar_cbor(bytes.fromhex("a36174f94e186168f95241617301"))
+        self.assertEqual(p.clasificar_lectura(m), (p.NOD_SIMULADA, 2438, 5003))
+
+    def test_temperatura_negativa(self):
+        m = p.decodificar_cbor(bytes.fromhex("a26174f9ca266168f90000"))
+        self.assertEqual(p.clasificar_lectura(m), (p.NOD_VALIDA, -1230, 0))
+
+    def test_ventilador_v(self):
+        self.assertEqual(p.decodificar_cbor(bytes.fromhex("a1617601")), {"v": 1})
+        self.assertEqual(p.decodificar_cbor(bytes.fromhex("a1617600")), {"v": 0})
+
+    def test_503_hex_de_la_cli(self):
+        ev = p.analizar_linea("coap response from fd11:22::1 with payload: "
+                              "6e6f2066726573682072656164696e67")
+        self.assertTrue(p.es_sin_lectura(ev.carga))
+
+    def test_histeresis_con_float16(self):
+        def c(hr):
+            return p.centesimas(struct.unpack(">e", struct.pack(">e", hr))[0])
+        self.assertEqual(p.regla_ventilador(0, c(50.0)), 0)
+        self.assertEqual(p.regla_ventilador(0, c(50.1)), 1)
+        self.assertEqual(p.regla_ventilador(1, c(47.0)), 1)
+        self.assertEqual(p.regla_ventilador(1, c(46.9)), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

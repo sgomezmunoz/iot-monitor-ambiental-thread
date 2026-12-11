@@ -1,6 +1,6 @@
 /* /env/air: temperature and humidity as CBOR {"t": float16, "h": float16},
  * plus "s": 1 when the reading is simulated. Readable with GET and pushed to
- * observers (RFC 7641) when T moves more than THRESHOLD_C or RH more than
+ * observers (RFC 7641) when T moves at least THRESHOLD_C or RH at least
  * THRESHOLD_RH, or every HEARTBEAT_S seconds if neither does. A reading is
  * served for at most MAX_AGE_S after it was taken: Max-Age counts down as it
  * ages, and once no accepted reading is that recent, GET answers 5.03 and
@@ -19,6 +19,10 @@ LOG_MODULE_REGISTER(env_air, CONFIG_ENVMON_LOG_LEVEL);
 
 #define THRESHOLD_C  0.5f
 #define THRESHOLD_RH 2.0f
+/* Readings come in 0.1 steps; the margin keeps an exact 0.5 / 2.0 change
+ * from missing the threshold through float rounding.
+ */
+#define THRESHOLD_EPS 0.01f
 #define HEARTBEAT_S  45
 #define MAX_AGE_S    60
 #define RETRY_S      10  /* Max-Age of a 5.03: when the client may ask again */
@@ -271,7 +275,8 @@ static void policy(struct k_work *work)
 	if (fresh && !sys_slist_is_empty(&env_air.observers)) {
 		dt = fabsf(reading.t - last_notified_c);
 		dh = fabsf(reading.h - last_notified_rh);
-		threshold = dt > THRESHOLD_C || dh > THRESHOLD_RH;
+		threshold = dt >= THRESHOLD_C - THRESHOLD_EPS ||
+			    dh >= THRESHOLD_RH - THRESHOLD_EPS;
 		heartbeat = now - last_notify_ms >= HEARTBEAT_S * MSEC_PER_SEC;
 
 		if (threshold || heartbeat) {
