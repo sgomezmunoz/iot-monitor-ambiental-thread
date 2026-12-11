@@ -1,0 +1,55 @@
+2026-12-11T09:45:46.725-05:00 EVENTO inicio: puerto /dev/ttyACM0, gabinete fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94, ventilador fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7
+2026-12-11T09:45:46.729-05:00 EVENTO puerto /dev/ttyACM0 abierto
+2026-12-11T09:45:48.743-05:00 EVENTO conectado: coap start, observe del gabinete y ventilador=0
+2026-12-11T09:45:48.746-05:00 EVENTO >> ot coap start
+2026-12-11T09:45:48.750-05:00 EVENTO << ot coap start
+2026-12-11T09:45:48.751-05:00 EVENTO << Done
+2026-12-11T09:45:49.055-05:00 EVENTO >> ot coap observe fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 env/air
+2026-12-11T09:45:49.060-05:00 EVENTO << ot coap observe fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 env/air
+2026-12-11T09:45:49.063-05:00 EVENTO << Done
+2026-12-11T09:45:49.082-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 OBS=2 with payload: a26174f94d006168f9550d
+2026-12-11T09:45:49.089-05:00 TRAMA $NOD,02,00000002,+02000,08081,0*71
+2026-12-11T09:45:49.090-05:00 EVENTO ventilador -> 1 (hr 08081 %)
+2026-12-11T09:45:49.394-05:00 EVENTO >> ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 0
+2026-12-11T09:45:49.399-05:00 EVENTO << ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 0
+2026-12-11T09:45:49.402-05:00 EVENTO << Done
+2026-12-11T09:45:49.418-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617600
+2026-12-11T09:45:49.422-05:00 TRAMA $ACT,03,0,0*79
+2026-12-11T09:45:49.726-05:00 EVENTO >> ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:45:49.731-05:00 EVENTO << ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:45:49.734-05:00 EVENTO << Done
+2026-12-11T09:45:49.749-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+2026-12-11T09:45:49.752-05:00 TRAMA $ACT,03,1,0*78
+2026-12-11T09:46:19.481-05:00 EVENTO >> ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:46:19.486-05:00 EVENTO << ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:46:19.489-05:00 EVENTO << Done
+2026-12-11T09:46:19.506-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+2026-12-11T09:46:19.509-05:00 TRAMA $ACT,03,1,0*78
+2026-12-11T09:46:34.781-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 OBS=3 with payload: a26174f94d006168f9550e
+2026-12-11T09:46:34.786-05:00 TRAMA $NOD,02,00000003,+02000,08088,0*79
+2026-12-11T09:46:49.500-05:00 EVENTO >> ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:46:49.504-05:00 EVENTO << ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:46:49.508-05:00 EVENTO << Done
+2026-12-11T09:46:49.524-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+2026-12-11T09:46:49.528-05:00 TRAMA $ACT,03,1,0*78
+2026-12-11T09:47:19.595-05:00 EVENTO >> ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:47:19.600-05:00 EVENTO << ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:47:19.603-05:00 EVENTO << Done
+2026-12-11T09:47:19.618-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+2026-12-11T09:47:19.622-05:00 TRAMA $ACT,03,1,0*78
+2026-12-11T09:47:19.831-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 OBS=4 with payload: a26174f94d006168f95512
+2026-12-11T09:47:19.836-05:00 TRAMA $NOD,02,00000004,+02000,08113,0*7D
+2026-12-11T09:47:49.663-05:00 EVENTO >> ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:47:49.668-05:00 EVENTO << ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:47:49.671-05:00 EVENTO << Done
+2026-12-11T09:47:49.686-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+2026-12-11T09:47:49.690-05:00 TRAMA $ACT,03,1,0*78
+2026-12-11T09:48:04.880-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 OBS=5 with payload: a26174f94d006168f95513
+2026-12-11T09:48:04.886-05:00 TRAMA $NOD,02,00000005,+02000,08119,0*76
+2026-12-11T09:48:19.701-05:00 EVENTO >> ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:48:19.705-05:00 EVENTO << ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+2026-12-11T09:48:19.709-05:00 EVENTO << Done
+2026-12-11T09:48:19.724-05:00 EVENTO << coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+2026-12-11T09:48:19.727-05:00 TRAMA $ACT,03,1,0*78
+2026-12-11T09:48:45.759-05:00 EVENTO señal SIGINT: cerrando
+2026-12-11T09:48:45.829-05:00 EVENTO fin
