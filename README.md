@@ -1,4 +1,13 @@
-# Smart Environmental Monitoring System
+# Monitor ambiental IoT con red Thread de ESP32-C6
+
+> **Proyecto de Desarrollo de IoT.** Parte del monitor ambiental del curso de Linux embebido
+> ([anhenaobe/smart-environmental-monitoring-system](https://github.com/anhenaobe/smart-environmental-monitoring-system),
+> commit `4d9ac93`) y le agrega una red Thread de tres ESP32-C6: un coordinador conectado por USB
+> a la Raspberry Pi, un gabinete 2 inalámbrico con DHT22 y un ventilador simulado con un LED.
+> Firmware, puente y guía: [iot/README.md](iot/README.md). El resto de este documento describe el
+> proyecto base (gabinete 1: STM32 + DHT11 por UART), que no cambia.
+
+## Proyecto base: Smart Environmental Monitoring System
 
 Prototipo de **vigilancia microclimática para conservación preventiva de documentos en papel**, usando **STM32 (NUCLEO-L432KC o NUCLEO-L412KB)** y **Raspberry Pi Zero** en el curso de Linux embebido. Monitoriza un **gabinete documental pequeño**, no una bodega completa.
 
