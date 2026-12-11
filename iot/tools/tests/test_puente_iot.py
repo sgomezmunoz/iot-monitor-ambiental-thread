@@ -252,12 +252,12 @@ class TestEstadosNOD(unittest.TestCase):
 
 class TestVentilador(unittest.TestCase):
     def test_regla_pura_con_bordes(self):
-        self.assertEqual(p.regla_ventilador(0, 5000), 0)     # 50,00 exacto: sin cambio
-        self.assertEqual(p.regla_ventilador(0, 5001), 1)
-        self.assertEqual(p.regla_ventilador(1, 4700), 1)     # 47,00 exacto: sin cambio
-        self.assertEqual(p.regla_ventilador(1, 4699), 0)
-        self.assertEqual(p.regla_ventilador(1, 4800), 1)
-        self.assertEqual(p.regla_ventilador(0, 4800), 0)
+        self.assertEqual(p.regla_ventilador(0, 8000), 0)     # 80,00 exacto: sin cambio
+        self.assertEqual(p.regla_ventilador(0, 8001), 1)
+        self.assertEqual(p.regla_ventilador(1, 7700), 1)     # 77,00 exacto: sin cambio
+        self.assertEqual(p.regla_ventilador(1, 7699), 0)
+        self.assertEqual(p.regla_ventilador(1, 7800), 1)
+        self.assertEqual(p.regla_ventilador(0, 7800), 0)
 
     def test_histeresis_por_el_puente(self):
         b = Banco()
@@ -271,11 +271,11 @@ class TestVentilador(unittest.TestCase):
             if b.puente.put_pendiente is not None:          # el nodo confirma
                 b.linea(respuesta(FAN, coordinador_sim.codificar_cbor({"v": b.puente.put_pendiente.v})))
 
-        for h, esperado in ((49.0, 1), (50.0, 1), (50.01, 2), (48.0, 2), (47.0, 2), (46.99, 3), (49.9, 3)):
+        for h, esperado in ((79.0, 1), (80.0, 1), (80.01, 2), (78.0, 2), (77.0, 2), (76.99, 3), (79.9, 3)):
             leer(h)
             self.assertEqual(len(b.puts()), esperado, h)
         self.assertEqual(b.puts(), [put % 0, put % 1, put % 0])
-        leer(60.0, s=1)                                      # simulada: no decide
+        leer(90.0, s=1)                                      # simulada: no decide
         b.linea(respuesta(GAB, lectura(24.5, 120.0), next(seq)))   # fuera de rango: no decide
         self.assertEqual(len(b.puts()), 3)
 
@@ -287,7 +287,7 @@ class TestVentilador(unittest.TestCase):
 
     def test_act_error_coap_con_put_en_curso(self):
         b = Banco()
-        b.establecer(h=55.0)                                 # observe respondido, PUT 1 en curso
+        b.establecer(h=85.0)                                 # observe respondido, PUT 1 en curso
         self.assertEqual(b.puente.put_pendiente.v, 1)
         b.linea("coap receive response error 28: ResponseTimeout")
         self.assertEqual(b.tramas[-1], p.trama_act(1, 1))
@@ -298,7 +298,7 @@ class TestVentilador(unittest.TestCase):
         t0 = b.ahora
         b.a(t0 + 9.9)
         self.assertEqual(b.tramas, [])
-        b.linea(respuesta(GAB, lectura(24.5, 55.0), 1))      # cambia el deseado con PUT en curso
+        b.linea(respuesta(GAB, lectura(24.5, 85.0), 1))      # cambia el deseado con PUT en curso
         self.assertEqual(len(b.puts()), 1)                   # solo un PUT a la vez
         b.a(t0 + 10.0)
         self.assertIn(p.trama_act(0, 1), b.tramas)
@@ -395,7 +395,7 @@ class TestPuntaAPunta(unittest.TestCase):
         return False
 
     def test_punta_a_punta(self):
-        sim = coordinador_sim.CoordinadorSim(GAB, FAN, guion=[(24.5, 45.0), (24.5, 45.0), (-3.25, 52.0)],
+        sim = coordinador_sim.CoordinadorSim(GAB, FAN, guion=[(24.5, 45.0), (24.5, 45.0), (-3.25, 82.0)],
                                              periodo=0.15, t_error=30.0)
         maestro, esclavo, ruta = coordinador_sim.abrir_pty()
         tramas, eventos = [], []
@@ -420,7 +420,7 @@ class TestPuntaAPunta(unittest.TestCase):
         try:
             self.assertTrue(self.esperar(lambda: ver(p.trama_act(0, 0))), eventos)
             self.assertTrue(self.esperar(lambda: ver(",+02450,04500,0*")), eventos)
-            self.assertTrue(self.esperar(lambda: ver(",-00325,05200,0*")), eventos)
+            self.assertTrue(self.esperar(lambda: ver(",-00325,08200,0*")), eventos)
             self.assertTrue(self.esperar(lambda: ver(p.trama_act(1, 0))), eventos)
             sim.control("mudo")
             self.assertTrue(self.esperar(lambda: ver(p.trama_act(1, 1))), eventos)
@@ -474,10 +474,10 @@ class TestContratoFirmware(unittest.TestCase):
     def test_histeresis_con_float16(self):
         def c(hr):
             return p.centesimas(struct.unpack(">e", struct.pack(">e", hr))[0])
-        self.assertEqual(p.regla_ventilador(0, c(50.0)), 0)
-        self.assertEqual(p.regla_ventilador(0, c(50.1)), 1)
-        self.assertEqual(p.regla_ventilador(1, c(47.0)), 1)
-        self.assertEqual(p.regla_ventilador(1, c(46.9)), 0)
+        self.assertEqual(p.regla_ventilador(0, c(80.0)), 0)
+        self.assertEqual(p.regla_ventilador(0, c(80.1)), 1)
+        self.assertEqual(p.regla_ventilador(1, c(77.0)), 1)
+        self.assertEqual(p.regla_ventilador(1, c(76.9)), 0)
 
 
 class TestAperturaSinReinicio(unittest.TestCase):

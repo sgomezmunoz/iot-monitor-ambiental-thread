@@ -8,8 +8,8 @@ El coordinador expone el shell de OpenThread por USB-Serial-JTAG. El puente:
 * inicia CoAP y observa ``env/air`` del gabinete 2 (C6 #2);
 * traduce cada notificación CBOR {"t", "h"[, "s"]} a una trama
   ``$NOD,02,<seq>,<temp>,<hr>,<estado>*CS``;
-* decide el ventilador en el borde (enciende con hr > 50,00 %, apaga con
-  hr < 47,00 %) y lo ordena con un PUT CON al C6 #3; la respuesta del nodo se
+* decide el ventilador en el borde (enciende con hr > 80,00 %, apaga con
+  hr < 77,00 %) y lo ordena con un PUT CON al C6 #3; la respuesta del nodo se
   publica como ``$ACT,03,<v>,<err>*CS``.
 
 Formato de tramas: docs/protocolo-uart.md (§2) y la propuesta NOD/ACT para la
@@ -56,8 +56,8 @@ T_MIN, T_MAX = -40.0, 85.0
 H_MIN, H_MAX = 0.0, 100.0
 
 # Regla del ventilador, en centésimas de %HR (valor ya redondeado de la trama)
-HR_ENCENDER = 5000        # enciende cuando hr > 50,00 %
-HR_APAGAR = 4700          # apaga cuando hr < 47,00 %
+HR_ENCENDER = 8000        # enciende cuando hr > 80,00 %
+HR_APAGAR = 7700          # apaga cuando hr < 77,00 %
 
 CARGA_SIN_LECTURA = "no fresh reading"   # carga de texto de un 5.03
 
@@ -304,7 +304,7 @@ def clasificar_lectura(mapa) -> tuple[int, int | None, int | None]:
 
 
 def regla_ventilador(actual: int, hr_c: int) -> int:
-    """Histéresis: 1 si hr > 50,00 %, 0 si hr < 47,00 %, si no se mantiene."""
+    """Histéresis: 1 si hr > 80,00 %, 0 si hr < 77,00 %, si no se mantiene."""
     if hr_c > HR_ENCENDER:
         return 1
     if hr_c < HR_APAGAR:
@@ -779,7 +779,7 @@ def construir_parser() -> argparse.ArgumentParser:
         prog="puente_iot.py",
         description="Puente entre el coordinador Thread (ESP32-C6 #1, shell OpenThread por USB) "
                     "y envmond: observa env/air del gabinete 2, emite tramas NOD y decide el "
-                    "ventilador (enciende con HR > 50 %, apaga con HR < 47 %), cuya "
+                    "ventilador (enciende con HR > 80 %, apaga con HR < 77 %), cuya "
                     "confirmación sale como trama ACT.")
     p.add_argument("--puerto", required=True, help="puerto USB del coordinador, p. ej. /dev/ttyACM0")
     p.add_argument("--gabinete", required=True, type=_ipv6, help="ML-EID del C6 #2 (gabinete 2)")

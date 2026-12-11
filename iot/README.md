@@ -8,7 +8,7 @@ Extensión IoT del monitor ambiental. Tres ESP32-C6-DevKitC-1 forman una red Thr
 | ESP32-C6 #2 | Gabinete 2 | DHT22 en GPIO19. Publica `/env/air` (CoAP Observe, CBOR `{"t", "h"}`) |
 | ESP32-C6 #3 | Ventilador | LED en GPIO10. Recurso `/act/fan` (CBOR `{"v": 0\|1}`) |
 
-En la Pi, `tools/puente_iot.py` observa el gabinete 2 y emite tramas `NOD`. También decide el ventilador: lo enciende con HR > 50 % y lo apaga con HR < 47 %. La orden baja como un PUT CON al C6 #3 y su confirmación sale como trama `ACT`. El gabinete 1 (STM32 + DHT11 por UART) no cambia.
+En la Pi, `tools/puente_iot.py` observa el gabinete 2 y emite tramas `NOD`. También decide el ventilador: lo enciende con HR > 80 % y lo apaga con HR < 77 %. La orden baja como un PUT CON al C6 #3 y su confirmación sale como trama `ACT`. El gabinete 1 (STM32 + DHT11 por UART) no cambia.
 
 Contenido:
 
@@ -99,7 +99,7 @@ Comandos del grupo `envmon`:
 | `envmon log on\|off` | Imprime cada lectura |
 | `envmon inject <C> [<HR>]` | Pasa una lectura inventada por los controles |
 
-`inject` sirve para probar los controles de plausibilidad, no la regla del ventilador: la siguiente lectura del sensor la reemplaza en 2 s. Para probar el ventilador, soplá sobre el DHT22 o usá la variante simulada (`roles/simulated.conf`), cuya humedad oscila 45 ± 6 %HR y cruza 50 y 47 %HR cada dos minutos; con lecturas simuladas el puente emite estado 4 y no mueve el ventilador, así que para la regla usá el sensor real o el coordinador simulado.
+`inject` sirve para probar los controles de plausibilidad, no la regla del ventilador: la siguiente lectura del sensor la reemplaza en 2 s. Para probar el ventilador, soplá sobre el DHT22 o usá la variante simulada (`roles/simulated.conf`), cuya humedad oscila 45 ± 6 %HR y no llega al umbral de 80 %HR; además, con lecturas simuladas el puente emite estado 4 y no mueve el ventilador, así que para la regla usá el sensor real o el coordinador simulado.
 
 ## 3. Formar la red Thread
 
@@ -194,7 +194,7 @@ Las direcciones de `--gabinete` y `--ventilador` tienen que ser las que usa el s
 
 | Prueba | Cómo | Esperado |
 |---|---|---|
-| Regla del ventilador | Soplar sobre el DHT22 (sube la humedad) y esperar a que baje | `ACT,03,1,0` al pasar 50 %HR; `ACT,03,0,0` bajo 47 %HR. Entre 47 y 50 no cambia |
+| Regla del ventilador | Soplar sobre el DHT22 (sube la humedad) y esperar a que baje | `ACT,03,1,0` al pasar 80 %HR; `ACT,03,0,0` bajo 77 %HR. Entre 77 y 80 no cambia |
 | Latencia | Cronometrar desde la lectura que cruza el umbral hasta que se enciende el LED | < 5 s |
 | Sensor desconectado | Desconectar DATA del DHT22 | `NOD,02,...,1` en unos 60 s; vuelve a estado 0 sola al reconectar |
 | Nodo caído | Desenchufar el C6 #2 | `NOD,02,...,5` a los 60 s sin notificaciones; se recupera al volver |
