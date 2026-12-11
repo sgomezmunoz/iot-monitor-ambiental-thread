@@ -480,5 +480,51 @@ class TestContratoFirmware(unittest.TestCase):
         self.assertEqual(p.regla_ventilador(1, c(46.9)), 0)
 
 
+class TestAperturaSinReinicio(unittest.TestCase):
+    """En el USB-Serial-JTAG del ESP32-C6, DTR=0 con RTS=1 reinicia el chip.
+    Linux sube ambas líneas al abrir y pyserial aplica DTR antes que RTS, así
+    que se abre con DTR alto y RTS bajo, y DTR se baja después de open()."""
+
+    def test_open_con_dtr_alto_y_rts_bajo_luego_dtr_bajo(self):
+        eventos = []
+
+        class FalsoSerial:
+            EIGHTBITS, PARITY_NONE, STOPBITS_ONE = 8, "N", 1
+
+            class Serial:
+                def __init__(self):
+                    self.is_open = False
+                    self._dtr = self._rts = True
+
+                @property
+                def dtr(self):
+                    return self._dtr
+
+                @dtr.setter
+                def dtr(self, v):
+                    self._dtr = v
+                    eventos.append(("dtr", v, self.is_open))
+
+                @property
+                def rts(self):
+                    return self._rts
+
+                @rts.setter
+                def rts(self, v):
+                    self._rts = v
+                    eventos.append(("rts", v, self.is_open))
+
+                def open(self):
+                    eventos.append(("open", self._dtr, self._rts))
+                    self.is_open = True
+
+        enlace = p.Enlace("/dev/null", lambda *a: None)
+        ser = enlace._abrir(FalsoSerial)
+        self.assertIn(("open", True, False), eventos)
+        self.assertEqual(eventos[-1], ("dtr", False, True))
+        self.assertFalse(ser.dtr)
+        self.assertFalse(ser.rts)
+
+
 if __name__ == "__main__":
     unittest.main()

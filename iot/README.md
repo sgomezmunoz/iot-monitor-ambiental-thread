@@ -169,7 +169,7 @@ ot coap put <ML-EID C6 #3> act/fan con 0     # LED apagado; respuesta a1617600
      --salida evidencia-fase5.log
    ```
 
-El puente abre el puerto con DTR y RTS en bajo: en el USB-Serial-JTAG, mover esas líneas puede reiniciar el chip o dejarlo en modo de descarga. Mientras el puente corre, la consola del C6 #1 está ocupada; para depurar el coordinador hay que detener el puente. Con `--fifo /run/envmon/nodos` también escribe las tramas en una FIFO para envmond (fase 6). `-v` registra los comandos enviados y las líneas recibidas.
+El puente abre el puerto sin reiniciar el coordinador. En el USB-Serial-JTAG, DTR=0 con RTS=1 reinicia el chip; Linux sube las dos líneas al abrir, así que el puente abre con DTR alto y RTS bajo y recién después baja DTR. Mientras el puente corre, la consola del C6 #1 está ocupada; para depurar el coordinador hay que detener el puente. Con `--fifo /run/envmon/nodos` también escribe las tramas en una FIFO para envmond (fase 6). `-v` registra los comandos enviados y las líneas recibidas.
 
 Sin placas, el puente se puede probar contra el coordinador simulado:
 
@@ -242,7 +242,7 @@ La ML-EID no cambia mientras el dataset sea el mismo. Si se forma una red nueva,
 ## 9. Problemas frecuentes
 
 - **`west flash` no encuentra la placa.** Mantené BOOT (GPIO9) presionado al conectar el cable y revisá que use el puerto "USB", no el "UART". En WSL, volvé a hacer `usbipd attach`.
-- **La placa se reinicia al abrir el puerto.** El programa está moviendo DTR/RTS. `screen` y el puente no lo hacen.
+- **La placa se reinicia al abrir el puerto.** Es la secuencia DTR/RTS: un programa que baja DTR antes que RTS pasa por DTR=0, RTS=1 y reinicia el chip (pasa con pyserial y `dtr=False, rts=False`). El puente lo evita; para tus scripts usá `dtr=True, rts=False` antes de `open()` y `dtr=False` después. Con el reinicio no se pierde nada: el nodo vuelve solo a la red.
 - **No llegan los mensajes de arranque.** El puerto se reenumera al reiniciar. `CONFIG_BOOT_DELAY=1500` da tiempo para reabrir la consola; si no alcanza, `kernel reboot cold` desde la consola abierta.
 - **La Pi se reinicia o el C6 #1 se desconecta.** La fuente es débil: el C6 #1 toma corriente del USB de la Pi. Usá una de 5 V y al menos 2 A; `vcgencmd get_throttled` debe dar `0x0`.
 - **Un solo puerto por placa.** Mientras la Pi usa la consola del C6 #1, ningún otro programa puede abrirla.

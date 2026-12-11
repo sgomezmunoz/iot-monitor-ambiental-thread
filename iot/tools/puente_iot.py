@@ -643,7 +643,7 @@ class Salidas:
 # --------------------------------------------------------------------------
 
 class Enlace:
-    """Puerto serie del coordinador: apertura con DTR/RTS en bajo, cola de
+    """Puerto serie del coordinador: apertura sin reiniciar el chip, cola de
     comandos espaciados (el búfer de entrada del shell es pequeño) y
     reconexión cada `espera_reconexion` s."""
 
@@ -670,9 +670,17 @@ class Enlace:
         ser.stopbits = serial.STOPBITS_ONE
         ser.timeout = 0.1
         ser.write_timeout = 2.0
-        ser.dtr = False
+        # En el USB-Serial-JTAG, DTR=0 con RTS=1 reinicia el chip. Linux sube
+        # ambas líneas al abrir y pyserial aplica DTR antes que RTS: se abre con
+        # DTR alto y RTS bajo, y DTR baja después, sin pasar nunca por 0/1.
+        ser.dtr = True
         ser.rts = False
         ser.open()
+        try:
+            ser.dtr = False
+        except OSError as e:     # un pty no tiene líneas de módem (como en pyserial)
+            if e.errno not in (errno.EINVAL, errno.ENOTTY):
+                raise
         return ser
 
     def correr(self, puente: Puente, detener: threading.Event) -> None:
