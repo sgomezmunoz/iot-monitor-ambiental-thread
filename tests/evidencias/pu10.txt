@@ -1,0 +1,9 @@
+Fecha: 2026-12-04 (09:47, UTC-5)
+Commit: 5eb243e
+/tmp/pu10_test/test_pu10.c:52:test_pu10_rebote_menor_50ms_no_cuenta:PASS
+/tmp/pu10_test/test_pu10.c:53:test_pu10_pulsacion_corta_y_sostenido_9s_no_genera_btn_rst:PASS
+/tmp/pu10_test/test_pu10.c:54:test_pu10_sostenido_10s_genera_btn_rst:PASS
+
+-----------------------
+3 Tests 0 Failures 0 Ignored 
+OK

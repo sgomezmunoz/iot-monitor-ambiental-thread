@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Dashboard — Sistema Inteligente de Monitoreo Ambiental</title>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --on-positive-container: #0e6027;
+      --warning: #9e5600;
+      --warning-container: #fcf4d6;
+      --on-warning-container: #5c3200;
+      --error-container: #fff1f1;
+      --on-error-container: #750e13;
+      --led-off: #c6c6c6;
+      --led-green: #24a148;
+      --led-red: #da1e28;
+
+      /* Focus ring */
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts (CSP self-contained: sin CDNs externos) */
+      --font-headline: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --focus-ring: 2px solid var(--focus);
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
+      --headline-size: clamp(1.1875rem, 1.08rem + 0.45vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .mono-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header */
+    .top-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+
+    /* Tags & badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag--ok {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .tag--warn {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .tag--error {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .tag--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-weight: 400;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-lg);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn--secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn--ghost.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-input.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .field-input--compact {
+      width: 7rem;
+    }
+
+    /* Notification banner */
+    .notice-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+    }
+    .notice-strip[data-tone="ok"] { border-left-color: var(--positive); }
+    .notice-strip[data-tone="warn"] { border-left-color: var(--warning); }
+    .notice-strip[data-tone="error"] { border-left-color: var(--error); }
+    .notice-main {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .notice-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .notice-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+    .notice-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* Simulator bar (for offline/CSP demonstration without backend) */
+    .sim-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+
+    /* Section wrapper */
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Real-time Hero Grid (asymmetric 12-col layout) */
+    .realtime-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      grid-column: span 4;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 2px solid transparent;
+    }
+    .kpi-card.is-focal {
+      border-bottom: var(--indicator);
+    }
+    .kpi-card[data-state="ok"] { border-bottom-color: var(--positive); }
+    .kpi-card[data-state="warn"] { border-bottom-color: var(--warning); }
+    .kpi-card[data-state="error"] { border-bottom-color: var(--error); }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .key-unit {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      margin-left: var(--space-xs);
+    }
+
+    /* Threshold range bar inside KPI card */
+    .range-meter {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .range-track {
+      position: relative;
+      height: 8px;
+      background: var(--surface-container-high);
+      width: 100%;
+    }
+    .range-safe-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--positive-container);
+      border-left: 1px solid var(--positive);
+      border-right: 1px solid var(--positive);
+    }
+    .range-marker {
+      position: absolute;
+      top: -3px;
+      width: 4px;
+      height: 14px;
+      background: var(--primary);
+      transform: translateX(-50%);
+      transition: left var(--dur-short) var(--ease-out);
+    }
+    .range-marker.is-alert { background: var(--error); }
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* System state + LED mirror panel */
+    .state-row {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .state-code-line {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .state-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.375rem;
+      line-height: 1.2;
+    }
+    .led-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+      background: var(--surface-container-high);
+      padding: var(--space-sm);
+    }
+    .led-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+    }
+    .led-lamp {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--led-off);
+      border: 1px solid var(--outline);
+    }
+    .led-lamp--green-on { background: var(--led-green); border-color: var(--positive); }
+    .led-lamp--red-on { background: var(--led-red); border-color: var(--error); }
+    .led-lamp--blink-slow {
+      animation: ledBlink 1s steps(2, start) infinite;
+    }
+    .led-lamp--blink-fast {
+      animation: ledBlink 0.2s steps(2, start) infinite;
+    }
+    @keyframes ledBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.2; }
+    }
+
+    /* Operational telemetry strip (UART & STM32 from /api/estado) */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+    }
+    .tele-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--space-xs) 0;
+    }
+    .tele-val {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* History controls */
+    .history-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* History Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .summary-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .summary-fig {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.625rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .chart-panel {
+      grid-column: span 6;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      position: relative;
+    }
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+    }
+    .legend-swatch--line-t { background: var(--data-1); height: 3px; }
+    .legend-swatch--band-t { background: var(--primary-container); border: 1px solid var(--data-1); }
+    .legend-swatch--line-h { background: var(--data-3); height: 3px; }
+    .legend-swatch--band-h { background: var(--surface-container-high); border: 1px solid var(--data-3); }
+    .legend-swatch--safe { background: var(--positive-container); border: 1px dashed var(--positive); }
+
+    .chart-canvas-wrap {
+      position: relative;
+      min-height: 220px;
+      width: 100%;
+      background: var(--background);
+      border: var(--rule);
+    }
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 600 / 260;
+      touch-action: pan-y;
+    }
+    .chart-svg:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: -2px;
+    }
+    .chart-tooltip {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      background: var(--background);
+      border: var(--rule);
+      box-shadow: var(--shadow-1);
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      line-height: 1.45;
+      pointer-events: none;
+      z-index: 4;
+      min-width: 190px;
+      display: none;
+    }
+    .chart-tooltip.is-visible { display: block; }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 220px;
+      padding: var(--space-lg);
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    /* Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--rule);
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.data-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+      z-index: 2;
+    }
+    table.data-table tbody tr {
+      border-bottom: var(--rule);
+    }
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.data-table tbody tr:hover {
+      background: var(--primary-container);
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Contract & CSP Architecture section */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .arch-card {
+      grid-column: span 6;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .code-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre;
+      max-height: 220px;
+    }
+
+    .footer-note {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Container & responsive rules */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 340px) {
+      .led-strip { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 980px) {
+      .top-header { grid-template-columns: 1fr; }
+      .header-controls { justify-content: flex-start; }
+      .kpi-card { grid-column: span 6; }
+      .kpi-card--wide { grid-column: span 12; }
+      .chart-panel { grid-column: span 12; }
+      .arch-card { grid-column: span 12; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .kpi-card { grid-column: span 12; }
+      .realtime-grid, .charts-grid, .arch-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-card, .chart-panel, .arch-card { grid-column: span 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Encabezado principal -->
+    <header class="top-header">
+      <div>
+        <p class="label">Sistema Inteligente de Monitoreo Ambiental · STM32 + envmond</p>
+        <h1 class="headline">Panel de seguimiento <strong>microclimático</strong></h1>
+        <div class="header-meta">
+          <span class="tag tag--neutral" id="badge-nombre">Gabinete: cargando…</span>
+          <span class="tag tag--ok" id="badge-origen">Iniciando consulta…</span>
+          <span class="helper mono-val" id="label-ultimo-poll">Última actualización: —</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" class="btn btn--ghost is-selected" id="btn-toggle-poll" onclick="togglePolling()" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8 4.5V8L10.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+          <span id="txt-toggle-poll">Sondeo: 2 s</span>
+        </button>
+        <button type="button" class="btn btn--primary" id="btn-refresh-now" onclick="refreshAllNow()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 2.5V5.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+          Actualizar ahora
+        </button>
+        <button type="button" class="btn btn--secondary" id="btn-toggle-sim" onclick="toggleSimPanel()" aria-expanded="false">
+          Simular API / estados
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel de simulación local (cuando no hay servidor envmond activo o para probar los 4 estados) -->
+    <section class="sim-panel" id="sim-panel" hidden>
+      <div class="sim-header">
+        <div>
+          <p class="label">Banco de pruebas local · /api/estado y /api/historial</p>
+          <p class="helper">Permite probar los 4 estados del sistema, fallas de lectura del sensor DHT11 y respuestas vacías en Bring-up sin modificar el firmware ni la placa.</p>
+        </div>
+        <button type="button" class="btn btn--ghost" id="btn-retry-live" onclick="tryLiveConnection()">Reintentar conexión en vivo</button>
+      </div>
+      <div class="sim-controls">
+        <div class="field-group">
+          <label class="field-label" for="sim-estado-select">Estado del sistema (SYS)</label>
+          <select class="field-select" id="sim-estado-select" onchange="applySimScenario()">
+            <option value="1">1 — Normal (18–22 °C / 35–50 % HR)</option>
+            <option value="2">2 — Alarma (≥ 5 lecturas fuera de rango)</option>
+            <option value="0">0 — Bring-up (sin configuración)</option>
+            <option value="3">3 — Reset en curso (factory reset)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="sim-sensor-select">Validez del sensor (DHT11)</label>
+          <select class="field-select" id="sim-sensor-select" onchange="applySimScenario()">
+            <option value="0">Válida (estado_sensor = 0)</option>
+            <option value="1">Inválida — timeout / sin respuesta (estado = 1)</option>
+            <option value="2">Inválida — error checksum mod 256 (estado = 2)</option>
+            <option value="3">Inválida — fuera de rango físico (estado = 3)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="sim-enlace-select">Latido SYS (Linux → STM32)</label>
+          <select class="field-select" id="sim-enlace-select" onchange="applySimScenario()">
+            <option value="ok">Activo (seg_desde_ultima = 1 s)</option>
+            <option value="lost">Sin respuesta (> 5 s sin $SYS)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Franja de notificación operativa -->
+    <div class="notice-strip" id="system-notice" data-tone="ok" role="status" aria-live="polite">
+      <div class="notice-main">
+        <svg class="notice-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 5.5V9.5M9 12.5V12.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+        <div>
+          <p class="notice-title" id="notice-title">Operación normal — vigilancia microclimática activa</p>
+          <p class="notice-desc" id="notice-desc">Las lecturas se encuentran dentro del perfil de conservación sugerido (18–22 °C y 35–50 % HR).</p>
+        </div>
+      </div>
+      <span class="tag tag--neutral mono-val" id="notice-endpoint">GET /api/estado</span>
+    </div>
+
+    <!-- Sección 1: Visualización en tiempo real -->
+    <section class="section-block" aria-labelledby="sec-tiempo-real">
+      <div class="section-head">
+        <div>
+          <p class="label">Telemetría instantánea · GET /api/estado</p>
+          <h2 class="section-title" id="sec-tiempo-real">Estado actual del gabinete y del sistema</h2>
+        </div>
+        <p class="helper">Muestreo STM32 cada 3 s · Actualización HTTP en RAM sin archivo intermedio</p>
+      </div>
+
+      <div class="realtime-grid">
+        <!-- Tarjeta 1: Temperatura -->
+        <article class="kpi-card is-focal card-wrapper" id="card-temp" data-state="ok">
+          <div class="kpi-top">
+            <p class="label">Temperatura ambiente</p>
+            <span class="tag tag--ok" id="tag-temp">En rango</span>
+          </div>
+          <div>
+            <p class="key-value" id="val-temp">—<span class="key-unit">°C</span></p>
+            <p class="helper" id="desc-temp">Perfil sugerido de conservación: 18.0 – 22.0 °C</p>
+          </div>
+          <div class="range-meter">
+            <div class="range-track" aria-hidden="true">
+              <div class="range-safe-zone" id="zone-temp" style="left: 36.36%; width: 18.18%;"></div>
+              <div class="range-marker" id="marker-temp" style="left: 46%;"></div>
+            </div>
+            <div class="range-bounds">
+              <span>10 °C</span>
+              <span id="bound-temp-target">Objetivo: 18–22 °C</span>
+              <span>32 °C</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tarjeta 2: Humedad relativa -->
+        <article class="kpi-card card-wrapper" id="card-hr" data-state="ok">
+          <div class="kpi-top">
+            <p class="label">Humedad relativa</p>
+            <span class="tag tag--ok" id="tag-hr">En rango</span>
+          </div>
+          <div>
+            <p class="key-value" id="val-hr">—<span class="key-unit">% HR</span></p>
+            <p class="helper" id="desc-hr">Perfil sugerido de conservación: 35.0 – 50.0 % HR</p>
+          </div>
+          <div class="range-meter">
+            <div class="range-track" aria-hidden="true">
+              <div class="range-safe-zone" id="zone-hr" style="left: 30.77%; width: 23.08%;"></div>
+              <div class="range-marker" id="marker-hr" style="left: 43%;"></div>
+            </div>
+            <div class="range-bounds">
+              <span>15 %</span>
+              <span id="bound-hr-target">Objetivo: 35–50 %</span>
+              <span>80 %</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tarjeta 3: Estado del sistema, validez de lectura y espejo LED -->
+        <article class="kpi-card kpi-card--wide card-wrapper" id="card-sistema" data-state="ok">
+          <div class="kpi-top">
+            <p class="label">Estado del sistema y sensor</p>
+            <span class="tag tag--ok" id="tag-sensor-validez">Lectura válida</span>
+          </div>
+
+          <div class="state-row">
+            <div class="state-code-line">
+              <span class="tag tag--neutral mono-val" id="val-estado-codigo">SYS: 1</span>
+              <span class="state-name" id="val-estado-nombre">Normal</span>
+            </div>
+            <p class="helper" id="desc-sensor-estado">Sensor DHT11 operativo (estado_sensor = 0 · seq = 0)</p>
+          </div>
+
+          <div class="led-strip" aria-label="Espejo de indicadores LED físicos">
+            <div class="led-item">
+              <span class="led-lamp led-lamp--green-on" id="led-verde"></span>
+              <div>
+                <div class="label">LED verde</div>
+                <div class="helper" id="led-verde-txt">Fijo</div>
+              </div>
+            </div>
+            <div class="led-item">
+              <span class="led-lamp" id="led-rojo"></span>
+              <div>
+                <div class="label">LED rojo</div>
+                <div class="helper" id="led-rojo-txt">Apagado</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Cinta compacta de telemetría UART y STM32 -->
+      <div class="telemetry-strip" aria-label="Contadores UART y estado STM32">
+        <div class="tele-cell">
+          <span class="label">Secuencia ENV</span>
+          <span class="tele-val" id="tele-seq">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="label">Tramas UART OK</span>
+          <span class="tele-val" id="tele-tramas-ok">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="label">Tramas perdidas</span>
+          <span class="tele-val" id="tele-perdidas">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="label">Err. checksum / trama</span>
+          <span class="tele-val" id="tele-err-uart">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="label">Seg. desde última</span>
+          <span class="tele-val" id="tele-seg-ultima">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="label">Errores del sensor</span>
+          <span class="tele-val" id="tele-err-sensor">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="label">STM32 FW / Uptime</span>
+          <span class="tele-val" id="tele-stm32">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 2: Historial de mediciones -->
+    <section class="section-block" aria-labelledby="sec-historial">
+      <div class="section-head">
+        <div>
+          <p class="label">Serie agregada por intervalo · GET /api/historial?horas=N</p>
+          <h2 class="section-title" id="sec-historial">Historial de promedios, mínimos y máximos</h2>
+        </div>
+
+        <div class="history-controls">
+          <div class="field-group">
+            <span class="field-label">Rango rápido (horas)</span>
+            <div class="preset-group" role="group" aria-label="Rangos de tiempo predefinidos">
+              <button type="button" class="btn btn--ghost" data-horas="1" onclick="selectHoursPreset(1)">1 h</button>
+              <button type="button" class="btn btn--ghost" data-horas="6" onclick="selectHoursPreset(6)">6 h</button>
+              <button type="button" class="btn btn--ghost is-selected" data-horas="24" onclick="selectHoursPreset(24)">24 h</button>
+              <button type="button" class="btn btn--ghost" data-horas="72" onclick="selectHoursPreset(72)">72 h</button>
+              <button type="button" class="btn btn--ghost" data-horas="168" onclick="selectHoursPreset(168)">168 h (7 d)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-horas">Horas (1–168)</label>
+            <input class="field-input field-input--compact" id="input-horas" type="number" min="1" max="168" value="24" onkeydown="if (event.key === 'Enter') applyCustomHours()">
+          </div>
+
+          <button type="button" class="btn btn--primary" id="btn-query-history" onclick="applyCustomHours()">Consultar</button>
+        </div>
+      </div>
+
+      <p class="helper" id="history-validation-msg" aria-live="polite"></p>
+
+      <!-- Resumen estadístico de la ventana -->
+      <div class="summary-grid" aria-label="Resumen de la ventana consultada">
+        <div class="summary-tile">
+          <span class="label">Temp. promedio ventana</span>
+          <span class="summary-fig" id="sum-temp-prom">—</span>
+          <span class="helper mono-val" id="sum-temp-extremos">Mín: — · Máx: —</span>
+        </div>
+        <div class="summary-tile">
+          <span class="label">HR promedio ventana</span>
+          <span class="summary-fig" id="sum-hr-prom">—</span>
+          <span class="helper mono-val" id="sum-hr-extremos">Mín: — · Máx: —</span>
+        </div>
+        <div class="summary-tile">
+          <span class="label">Intervalos con lectura válida</span>
+          <span class="summary-fig" id="sum-cobertura">—</span>
+          <span class="helper mono-val" id="sum-vacios">Intervalos vacíos: —</span>
+        </div>
+        <div class="summary-tile">
+          <span class="label">Intervalo de registro</span>
+          <span class="summary-fig" id="sum-intervalo">—</span>
+          <span class="helper mono-val" id="sum-ventana-label">Ventana: últimas 24 h</span>
+        </div>
+      </div>
+
+      <!-- Estado vacío de historial (ej. Bring-up) -->
+      <div class="empty-state" id="history-empty-state" hidden>
+        <p class="label">Sin filas históricas disponibles</p>
+        <p class="section-title" id="empty-state-title">No hay mediciones registradas en la ventana seleccionada</p>
+        <p class="helper" id="empty-state-desc">En modo Bring-up (estado_sistema = 0) el servicio responde filas: [] hasta completar la configuración inicial en /bringup.html.</p>
+      </div>
+
+      <!-- Gráficas SVG interactivas -->
+      <div class="charts-grid" id="charts-container">
+        <!-- Gráfica Temperatura -->
+        <article class="chart-panel">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Temperatura del gabinete (°C)</h3>
+              <p class="label" id="chart-temp-sub">Promedio y banda Mín–Máx · referencia 18–22 °C</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch legend-swatch--line-t"></span>Prom</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--band-t"></span>Mín–Máx</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--safe"></span>18–22 °C</span>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap" id="wrap-chart-temp">
+            <svg class="chart-svg" id="svg-chart-temp" viewBox="0 0 600 260" tabindex="0" role="img" aria-label="Gráfica histórica de temperatura promedio, mínima y máxima. Use las flechas izquierda y derecha o toque para inspeccionar intervalos."></svg>
+            <div class="chart-tooltip" id="tooltip-temp"></div>
+          </div>
+        </article>
+
+        <!-- Gráfica Humedad -->
+        <article class="chart-panel">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Humedad relativa (% HR)</h3>
+              <p class="label" id="chart-hr-sub">Promedio y banda Mín–Máx · referencia 35–50 % HR</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch legend-swatch--line-h"></span>Prom</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--band-h"></span>Mín–Máx</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--safe"></span>35–50 %</span>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap" id="wrap-chart-hr">
+            <svg class="chart-svg" id="svg-chart-hr" viewBox="0 0 600 260" tabindex="0" role="img" aria-label="Gráfica histórica de humedad relativa promedio, mínima y máxima. Use las flechas izquierda y derecha o toque para inspeccionar intervalos."></svg>
+            <div class="chart-tooltip" id="tooltip-hr"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Tabla detallada de intervalos -->
+      <div class="table-toolbar" id="table-toolbar">
+        <div class="field-group">
+          <label class="field-label" for="table-filter-select">Filtrar intervalos</label>
+          <select class="field-select" id="table-filter-select" onchange="renderHistoryTable()">
+            <option value="all">Todos los intervalos de la ventana</option>
+            <option value="alerts">Solo fuera de rango (18–22 °C / 35–50 % HR)</option>
+            <option value="empty">Solo intervalos sin lecturas válidas (n_validas = 0)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="table-limit-select">Filas visibles</label>
+          <select class="field-select" id="table-limit-select" onchange="renderHistoryTable()">
+            <option value="30">Últimos 30 intervalos</option>
+            <option value="80">Últimos 80 intervalos</option>
+            <option value="all">Todos los intervalos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="history-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Inicio intervalo</th>
+              <th>Hora</th>
+              <th class="num-col">N válidas</th>
+              <th class="num-col">Temp. mín</th>
+              <th class="num-col">Temp. prom</th>
+              <th class="num-col">Temp. máx</th>
+              <th class="num-col">HR mín</th>
+              <th class="num-col">HR prom</th>
+              <th class="num-col">HR máx</th>
+              <th>Evaluación</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sección 3: Contrato API y conformidad CSP -->
+    <section class="section-block" aria-labelledby="sec-arquitectura">
+      <div class="section-head">
+        <div>
+          <p class="label">Arquitectura y seguridad · RNF-12 / PS-10</p>
+          <h2 class="section-title" id="sec-arquitectura">Contrato API y política CSP sin dependencias externas</h2>
+        </div>
+        <button type="button" class="btn btn--ghost" id="btn-toggle-json" onclick="toggleRawJson()" aria-expanded="false">
+          Ver tramas JSON activas
+        </button>
+      </div>
+
+      <div class="arch-grid" id="raw-json-panel" hidden>
+        <div class="arch-card">
+          <div class="kpi-top">
+            <p class="label">GET /api/estado</p>
+            <span class="tag tag--neutral mono-val">Cache-Control: no-store</span>
+          </div>
+          <pre class="code-box" id="raw-estado-json">{}</pre>
+        </div>
+        <div class="arch-card">
+          <div class="kpi-top">
+            <p class="label">GET /api/historial?horas=<span id="raw-horas-n">24</span></p>
+            <span class="tag tag--neutral mono-val">application/json; charset=utf-8</span>
+          </div>
+          <pre class="code-box" id="raw-historial-json">{}</pre>
+        </div>
+      </div>
+
+      <footer class="footer-note">
+        <span>Política CSP objetivo: <code>default-src 'self'; frame-ancestors 'none'</code> · Cero CDNs externos · Gráficas SVG e íconos locales.</span>
+        <span>Fuente del proyecto: repositorio smart-environmental-monitoring-system (docs/interfaces.md, docs/arquitectura.md, docs/manual-usuario.md).</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    const THRESHOLDS = {
+      tempMin: 18.0,
+      tempMax: 22.0,
+      hrMin: 35.0,
+      hrMax: 50.0
+    };
+
+    const SYSTEM_STATES = {
+      0: {
+        name: 'Bring-up',
+        tagClass: 'tag--warn',
+        cardState: 'warn',
+        noticeTone: 'warn',
+        noticeTitle: 'Equipo sin configurar (estado_sistema = 0 · Bring-up)',
+        noticeDesc: 'Aún no existe /etc/envmon/config. En producción el servidor HTTP redirige a /bringup.html y GET /api/historial devuelve filas: [].',
+        ledGreen: { cls: 'led-lamp led-lamp--green-on led-lamp--blink-slow', txt: 'Parpadeo 1 Hz' },
+        ledRed: { cls: 'led-lamp', txt: 'Apagado' }
+      },
+      1: {
+        name: 'Normal',
+        tagClass: 'tag--ok',
+        cardState: 'ok',
+        noticeTone: 'ok',
+        noticeTitle: 'Operación normal — vigilancia microclimática activa (estado_sistema = 1)',
+        noticeDesc: 'El servicio envmond recibe tramas ENV del STM32 cada 3 s y evalúa el perfil de conservación (18–22 °C y 35–50 % HR).',
+        ledGreen: { cls: 'led-lamp led-lamp--green-on', txt: 'Fijo' },
+        ledRed: { cls: 'led-lamp', txt: 'Apagado' }
+      },
+      2: {
+        name: 'Alarma',
+        tagClass: 'tag--error',
+        cardState: 'error',
+        noticeTone: 'error',
+        noticeTitle: 'Alarma ambiental activa (estado_sistema = 2)',
+        noticeDesc: 'Se detectaron 5 o más lecturas consecutivas fuera de los límites configurados. Verifique el microclima del gabinete (sin control automático).',
+        ledGreen: { cls: 'led-lamp led-lamp--green-on', txt: 'Fijo' },
+        ledRed: { cls: 'led-lamp led-lamp--red-on led-lamp--blink-slow', txt: 'Parpadeo lento' }
+      },
+      3: {
+        name: 'Reset en curso',
+        tagClass: 'tag--warn',
+        cardState: 'warn',
+        noticeTone: 'warn',
+        noticeTitle: 'Restablecimiento de fábrica en curso (estado_sistema = 3)',
+        noticeDesc: 'Botón físico sostenido ≥ 10 s: envmond persiste reset.pending, borra historial y configuración, y volverá a Bring-up en ≤ 30 s.',
+        ledGreen: { cls: 'led-lamp led-lamp--green-on led-lamp--blink-fast', txt: 'Parpadeo rápido 5 Hz' },
+        ledRed: { cls: 'led-lamp led-lamp--red-on led-lamp--blink-fast', txt: 'Parpadeo rápido 5 Hz' }
+      }
+    };
+
+    const SENSOR_ERROR_DESC = {
+      0: 'Lectura DHT11 válida y verificada por checksum módulo 256',
+      1: 'Falla de sensor: falta de respuesta, timeout o pulso inválido',
+      2: 'Falla de sensor: checksum aditivo módulo 256 incorrecto',
+      3: 'Lectura descartada: formato o valor fuera de rango físico (−20…60 °C, 5…95 % HR)'
+    };
+
+    const appState = {
+      mode: 'detecting', // 'live' | 'sim'
+      pollingActive: true,
+      pollTimerId: null,
+      hours: 24,
+      simConfig: {
+        estadoSistema: 1,
+        estadoSensor: 0,
+        enlace: 'ok'
+      },
+      simSeq: 42,
+      simTick: 0,
+      latestEstado: null,
+      latestHistorial: null
+    };
+
+    /* ------------------------------------------------------------
+       Módulo DemoSimulator: genera datos coherentes con interfaces.md
+       cuando no hay un servidor envmond respondiendo en /api/*
+       ------------------------------------------------------------ */
+    function buildSimulatedEstado() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      appState.simSeq += 1;
+      appState.simTick += 1;
+
+      const sys = appState.simConfig.estadoSistema;
+      const sens = appState.simConfig.estadoSensor;
+      const linkOk = appState.simConfig.enlace === 'ok';
+
+      const phase = appState.simTick * 0.25;
+      let tempVal = 20.15 + Math.sin(phase) * 0.45;
+      let hrVal = 43.20 + Math.cos(phase * 0.7) * 1.15;
+
+      if (sys === 2) {
+        tempVal = 23.60 + Math.sin(phase) * 0.30;
+        hrVal = 54.40 + Math.cos(phase * 0.8) * 0.90;
+      }
+
+      const isValid = sens === 0 && sys !== 3;
+      const sensorCode = sys === 3 ? null : sens;
+
+      return {
+        ts: nowSec,
+        nombre: sys === 0 || sys === 3 ? null : `Gabinete documental A`,
+        estado_sistema: sys,
+        medicion: {
+          valida: isValid,
+          temp_c: isValid ? Number(tempVal.toFixed(2)) : null,
+          hr: isValid ? Number(hrVal.toFixed(2)) : null,
+          estado_sensor: sensorCode,
+          seq: appState.simSeq
+        },
+        uart: {
+          tramas_ok: 1200 + appState.simTick,
+          err_checksum: sens === 2 ? 3 : 0,
+          err_trama: 0,
+          desconocidas: 0,
+          perdidas: 0,
+          seg_desde_ultima: linkOk ? 1 : 8
+        },
+        stm32: {
+          uptime_s: 3600 + appState.simTick * 2,
+          err_i2c: sens === 1 || sens === 2 ? 4 : 0,
+          causa_reset: 0,
+          fw: `0.3.0`,
+          lazo_max_us: 842,
+          pila_libre_b: 2048
+        }
+      };
+    }
+
+    function buildSimulatedHistorial(horas) {
+      const sys = appState.simConfig.estadoSistema;
+      if (sys === 0 || sys === 3) {
+        return { intervalo_s: 60, filas: [] };
+      }
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const stepSec = horas <= 6 ? 60 : (horas <= 24 ? 600 : (horas <= 72 ? 1800 : 3600));
+      const count = Math.min(180, Math.max(12, Math.floor((horas * 3600) / stepSec)));
+      const startBase = nowSec - count * stepSec;
+      const filas = [];
+
+      for (let i = 0; i < count; i++) {
+        const inicio = startBase + i * stepSec;
+        const frac = i / Math.max(1, count - 1);
+
+        // Simular un breve corte de lectura del sensor hacia el 40% de la serie
+        if (i === Math.floor(count * 0.4)) {
+          filas.push({
+            inicio: inicio,
+            hora_ok: true,
+            n_validas: 0,
+            temp_c: null,
+            hr: null
+          });
+          continue;
+        }
+
+        const wave = Math.sin(i * 0.35) * 0.65 + Math.cos(i * 0.14) * 0.45;
+        let tProm = 20.10 + wave;
+        let hProm = 43.00 - wave * 2.2 + Math.sin(i * 0.2) * 1.1;
+
+        // Si el escenario activo es Alarma, elevar los últimos tramos fuera de umbral
+        if (sys === 2 && frac > 0.78) {
+          tProm = 23.10 + Math.sin(i * 0.5) * 0.5;
+          hProm = 53.20 + Math.cos(i * 0.5) * 1.3;
+        } else if (frac > 0.55 && frac < 0.63) {
+          // Pequeña excursión puntual dentro del historial
+          tProm = 22.35;
+          hProm = 50.80;
+        }
+
+        const tSpread = 0.22 + (i % 3) * 0.08;
+        const hSpread = 0.75 + (i % 4) * 0.25;
+
+        filas.push({
+          inicio: inicio,
+          hora_ok: true,
+          n_validas: stepSec === 60 ? 20 : Math.floor(stepSec / 3),
+          temp_c: {
+            prom: Number(tProm.toFixed(2)),
+            min: Number((tProm - tSpread).toFixed(2)),
+            max: Number((tProm + tSpread).toFixed(2))
+          },
+          hr: {
+            prom: Number(hProm.toFixed(2)),
+            min: Number((hProm - hSpread).toFixed(2)),
+            max: Number((hProm + hSpread).toFixed(2))
+          }
+        });
+      }
+
+      return {
+        intervalo_s: 60,
+        filas: filas
+      };
+    }
+
+    /* ------------------------------------------------------------
+       Módulo ApiClient: consumo real de /api/estado y /api/historial
+       con respaldo automático a simulación si no hay backend envmond
+       ------------------------------------------------------------ */
+    async function fetchEstado() {
+      if (appState.mode !== 'sim') {
+        try {
+          const resp = await fetch(`/api/estado`, {
+            method: `GET`,
+            cache: `no-store`,
+            headers: { 'Accept': `application/json` }
+          });
+          if (resp.ok) {
+            const ctype = resp.headers.get(`content-type`) || ``;
+            if (ctype.indexOf(`application/json`) !== -1) {
+              const data = await resp.json();
+              if (data && typeof data.estado_sistema === 'number') {
+                appState.mode = 'live';
+                return data;
+              }
+            }
+          }
+        } catch (err) {
+          // Fallback silencioso a modo demostración local
+        }
+        appState.mode = 'sim';
+      }
+      return buildSimulatedEstado();
+    }
+
+    async function fetchHistorial(horas) {
+      if (appState.mode === 'live') {
+        try {
+          const resp = await fetch(`/api/historial?horas=${encodeURIComponent(String(horas))}`, {
+            method: `GET`,
+            cache: `no-store`,
+            headers: { 'Accept': `application/json` }
+          });
+          if (resp.ok) {
+            const ctype = resp.headers.get(`content-type`) || ``;
+            if (ctype.indexOf(`application/json`) !== -1) {
+              const data = await resp.json();
+              if (data && Array.isArray(data.filas)) {
+                return data;
+              }
+            }
+          }
+        } catch (err) {
+          appState.mode = 'sim';
+        }
+      }
+      return buildSimulatedHistorial(horas);
+    }
+
+    async function syncLiveConfig() {
+      if (appState.mode !== 'live') return;
+      try {
+        const resp = await fetch(`/api/config`, {
+          method: `GET`,
+          cache: `no-store`,
+          headers: { 'Accept': `application/json` }
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const cfg = data && data.config ? data.config : (data && data.sugerida ? data.sugerida : null);
+        if (!cfg) return;
+        if (typeof cfg.temp_min === 'number' && typeof cfg.temp_max === 'number') {
+          THRESHOLDS.tempMin = cfg.temp_min;
+          THRESHOLDS.tempMax = cfg.temp_max;
+        }
+        if (typeof cfg.hr_min === 'number' && typeof cfg.hr_max === 'number') {
+          THRESHOLDS.hrMin = cfg.hr_min;
+          THRESHOLDS.hrMax = cfg.hr_max;
+        }
+        updateThresholdUi();
+      } catch (err) {
+        // Conserva perfil sugerido 18-22 °C / 35-50 % HR
+      }
+    }
+
+    function updateThresholdUi() {
+      const zTemp = document.getElementById(`zone-temp`);
+      const bTemp = document.getElementById(`bound-temp-target`);
+      const zHr = document.getElementById(`zone-hr`);
+      const bHr = document.getElementById(`bound-hr-target`);
+      const cTempSub = document.getElementById(`chart-temp-sub`);
+      const cHrSub = document.getElementById(`chart-hr-sub`);
+      if (zTemp) {
+        const leftT = clampPercent(THRESHOLDS.tempMin, 10, 32);
+        const rightT = clampPercent(THRESHOLDS.tempMax, 10, 32);
+        zTemp.style.left = `${leftT.toFixed(2)}%`;
+        zTemp.style.width = `${Math.max(2, rightT - leftT).toFixed(2)}%`;
+      }
+      if (bTemp) bTemp.textContent = `Objetivo: ${THRESHOLDS.tempMin.toFixed(1)}–${THRESHOLDS.tempMax.toFixed(1)} °C`;
+      if (cTempSub) cTempSub.textContent = `Promedio y banda Mín–Máx · referencia ${THRESHOLDS.tempMin.toFixed(1)}–${THRESHOLDS.tempMax.toFixed(1)} °C`;
+      if (zHr) {
+        const leftH = clampPercent(THRESHOLDS.hrMin, 15, 80);
+        const rightH = clampPercent(THRESHOLDS.hrMax, 15, 80);
+        zHr.style.left = `${leftH.toFixed(2)}%`;
+        zHr.style.width = `${Math.max(2, rightH - leftH).toFixed(2)}%`;
+      }
+      if (bHr) bHr.textContent = `Objetivo: ${THRESHOLDS.hrMin.toFixed(0)}–${THRESHOLDS.hrMax.toFixed(0)} %`;
+      if (cHrSub) cHrSub.textContent = `Promedio y banda Mín–Máx · referencia ${THRESHOLDS.hrMin.toFixed(0)}–${THRESHOLDS.hrMax.toFixed(0)} % HR`;
+    }
+
+    /* ------------------------------------------------------------
+       Formateo utilitario
+       ------------------------------------------------------------ */
+    function formatUnixTime(sec, includeDate) {
+      if (typeof sec !== 'number' || !isFinite(sec)) return `—`;
+      const d = new Date(sec * 1000);
+      const pad = function (n) { return n < 10 ? `0${n}` : `${n}`; };
+      const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      if (!includeDate) return hhmm;
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hhmm}`;
+    }
+
+    function formatUptime(sec) {
+      if (typeof sec !== 'number' || !isFinite(sec)) return `—`;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h} h ${m} m`;
+      if (m > 0) return `${m} m ${s} s`;
+      return `${s} s`;
+    }
+
+    function clampPercent(val, min, max) {
+      const pct = ((val - min) / (max - min)) * 100;
+      return Math.max(2, Math.min(98, pct));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    /* ------------------------------------------------------------
+       Módulo TelemetryRenderer: actualiza tarjetas en tiempo real
+       ------------------------------------------------------------ */
+    function renderEstado(data) {
+      appState.latestEstado = data;
+
+      const sysCode = typeof data.estado_sistema === 'number' ? data.estado_sistema : 0;
+      const sysMeta = SYSTEM_STATES[sysCode] || SYSTEM_STATES[0];
+      const med = data.medicion || {};
+      const uart = data.uart || {};
+      const stm = data.stm32 || null;
+
+      // Encabezado
+      const badgeNombre = document.getElementById(`badge-nombre`);
+      if (badgeNombre) {
+        badgeNombre.textContent = data.nombre ? `Gabinete: ${data.nombre}` : `Gabinete: sin configurar (Bring-up)`;
+      }
+
+      const badgeOrigen = document.getElementById(`badge-origen`);
+      if (badgeOrigen) {
+        if (appState.mode === 'live') {
+          badgeOrigen.textContent = `En vivo · /api/estado`;
+          badgeOrigen.className = `tag tag--ok`;
+        } else {
+          badgeOrigen.textContent = `Demostración local (sin envmond)`;
+          badgeOrigen.className = `tag tag--neutral`;
+        }
+      }
+
+      const lblPoll = document.getElementById(`label-ultimo-poll`);
+      if (lblPoll) {
+        lblPoll.textContent = `Último muestreo: ${formatUnixTime(data.ts, true)}`;
+      }
+
+      // Temperatura
+      const valTemp = document.getElementById(`val-temp`);
+      const tagTemp = document.getElementById(`tag-temp`);
+      const cardTemp = document.getElementById(`card-temp`);
+      const markerTemp = document.getElementById(`marker-temp`);
+      const descTemp = document.getElementById(`desc-temp`);
+
+      if (med.valida && typeof med.temp_c === 'number') {
+        if (valTemp) valTemp.innerHTML = `${med.temp_c.toFixed(2)}<span class="key-unit">°C</span>`;
+        const inRangeT = med.temp_c >= THRESHOLDS.tempMin && med.temp_c <= THRESHOLDS.tempMax;
+        if (tagTemp) {
+          tagTemp.textContent = inRangeT ? `En rango` : `Fuera de rango`;
+          tagTemp.className = inRangeT ? `tag tag--ok` : `tag tag--error`;
+        }
+        if (cardTemp) cardTemp.dataset.state = inRangeT ? `ok` : `error`;
+        if (markerTemp) {
+          markerTemp.style.display = `block`;
+          markerTemp.style.left = `${clampPercent(med.temp_c, 10, 32)}%`;
+          markerTemp.className = inRangeT ? `range-marker` : `range-marker is-alert`;
+        }
+        if (descTemp) {
+          descTemp.textContent = inRangeT
+            ? `Dentro del perfil sugerido (${THRESHOLDS.tempMin.toFixed(1)}–${THRESHOLDS.tempMax.toFixed(1)} °C)`
+            : `Desviación respecto a ${THRESHOLDS.tempMin.toFixed(1)}–${THRESHOLDS.tempMax.toFixed(1)} °C`;
+        }
+      } else {
+        if (valTemp) valTemp.innerHTML = `—<span class="key-unit">°C</span>`;
+        if (tagTemp) {
+          tagTemp.textContent = `Sin lectura`;
+          tagTemp.className = `tag tag--warn`;
+        }
+        if (cardTemp) cardTemp.dataset.state = `warn`;
+        if (markerTemp) markerTemp.style.display = `none`;
+        if (descTemp) descTemp.textContent = `Lectura de temperatura no disponible (valida = false)`;
+      }
+
+      // Humedad relativa
+      const valHr = document.getElementById(`val-hr`);
+      const tagHr = document.getElementById(`tag-hr`);
+      const cardHr = document.getElementById(`card-hr`);
+      const markerHr = document.getElementById(`marker-hr`);
+      const descHr = document.getElementById(`desc-hr`);
+
+      if (med.valida && typeof med.hr === 'number') {
+        if (valHr) valHr.innerHTML = `${med.hr.toFixed(2)}<span class="key-unit">% HR</span>`;
+        const inRangeH = med.hr >= THRESHOLDS.hrMin && med.hr <= THRESHOLDS.hrMax;
+        if (tagHr) {
+          tagHr.textContent = inRangeH ? `En rango` : `Fuera de rango`;
+          tagHr.className = inRangeH ? `tag tag--ok` : `tag tag--error`;
+        }
+        if (cardHr) cardHr.dataset.state = inRangeH ? `ok` : `error`;
+        if (markerHr) {
+          markerHr.style.display = `block`;
+          markerHr.style.left = `${clampPercent(med.hr, 15, 80)}%`;
+          markerHr.className = inRangeH ? `range-marker` : `range-marker is-alert`;
+        }
+        if (descHr) {
+          descHr.textContent = inRangeH
+            ? `Dentro del perfil sugerido (${THRESHOLDS.hrMin.toFixed(0)}–${THRESHOLDS.hrMax.toFixed(0)} % HR)`
+            : `Desviación respecto a ${THRESHOLDS.hrMin.toFixed(0)}–${THRESHOLDS.hrMax.toFixed(0)} % HR`;
+        }
+      } else {
+        if (valHr) valHr.innerHTML = `—<span class="key-unit">% HR</span>`;
+        if (tagHr) {
+          tagHr.textContent = `Sin lectura`;
+          tagHr.className = `tag tag--warn`;
+        }
+        if (cardHr) cardHr.dataset.state = `warn`;
+        if (markerHr) markerHr.style.display = `none`;
+        if (descHr) descHr.textContent = `Lectura de humedad no disponible (valida = false)`;
+      }
+
+      // Estado del sistema, sensor y LEDs
+      const elCodigo = document.getElementById(`val-estado-codigo`);
+      const elNombre = document.getElementById(`val-estado-nombre`);
+      const cardSistema = document.getElementById(`card-sistema`);
+      const tagValidez = document.getElementById(`tag-sensor-validez`);
+      const descSensor = document.getElementById(`desc-sensor-estado`);
+
+      if (elCodigo) {
+        elCodigo.textContent = `SYS: ${sysCode}`;
+        elCodigo.className = `tag mono-val ${sysMeta.tagClass}`;
+      }
+      if (elNombre) elNombre.textContent = sysMeta.name;
+      if (cardSistema) cardSistema.dataset.state = sysMeta.cardState;
+
+      if (tagValidez) {
+        if (med.valida) {
+          tagValidez.textContent = `Lectura válida`;
+          tagValidez.className = `tag tag--ok`;
+        } else {
+          tagValidez.textContent = `Lectura inválida`;
+          tagValidez.className = `tag tag--error`;
+        }
+      }
+
+      if (descSensor) {
+        const sCode = med.estado_sensor;
+        const seqTxt = med.seq !== null && med.seq !== undefined ? med.seq : `—`;
+        const sText = sCode !== null && sCode !== undefined
+          ? (SENSOR_ERROR_DESC[sCode] || `Estado sensor ${sCode}`)
+          : `Sin trama ENV recibida aún`;
+        descSensor.textContent = `${sText} (estado_sensor = ${sCode === null ? `null` : sCode} · seq = ${seqTxt})`;
+      }
+
+      // Espejo de LEDs físicos (prioridad según manual-usuario.md §2 y protocolo §5)
+      const ledV = document.getElementById(`led-verde`);
+      const ledVTxt = document.getElementById(`led-verde-txt`);
+      const ledR = document.getElementById(`led-rojo`);
+      const ledRTxt = document.getElementById(`led-rojo-txt`);
+
+      const linkLost = typeof uart.seg_desde_ultima === 'number' && uart.seg_desde_ultima > 5;
+      const sensorFault = med.estado_sensor === 1 || med.estado_sensor === 2 || med.estado_sensor === 3;
+
+      let greenLed = sysMeta.ledGreen;
+      let redLed = sysMeta.ledRed;
+
+      if (sysCode === 3) {
+        // Máxima prioridad: factory reset en curso
+        greenLed = sysMeta.ledGreen;
+        redLed = sysMeta.ledRed;
+      } else if (linkLost) {
+        greenLed = { cls: 'led-lamp', txt: 'Apagado' };
+        redLed = { cls: 'led-lamp led-lamp--red-on led-lamp--blink-fast', txt: 'Doble destello (sin Linux)' };
+      } else if (sensorFault) {
+        greenLed = { cls: 'led-lamp', txt: 'Apagado' };
+        redLed = { cls: 'led-lamp led-lamp--red-on', txt: 'Fijo (falla de sensor)' };
+      }
+
+      if (ledV) ledV.className = greenLed.cls;
+      if (ledVTxt) ledVTxt.textContent = greenLed.txt;
+      if (ledR) ledR.className = redLed.cls;
+      if (ledRTxt) ledRTxt.textContent = redLed.txt;
+
+      // Franja de notificación operativa
+      const notice = document.getElementById(`system-notice`);
+      const nTitle = document.getElementById(`notice-title`);
+      const nDesc = document.getElementById(`notice-desc`);
+      if (notice && nTitle && nDesc) {
+        if (linkLost) {
+          notice.dataset.tone = `error`;
+          nTitle.textContent = `Enlace Linux ↔ STM32 sin respuesta (${uart.seg_desde_ultima} s sin latido)`;
+          nDesc.textContent = `El STM32 continúa midiendo en modo autónomo (RF-06) y muestra doble destello rojo hasta recuperar $SYS.`;
+        } else if (!med.valida && sysCode !== 3) {
+          notice.dataset.tone = `error`;
+          nTitle.textContent = `Lectura de sensor DHT11 inválida (estado_sensor = ${med.estado_sensor})`;
+          nDesc.textContent = `Según el contrato de interfaces, temp_c y hr se reportan como null hasta recibir una trama ENV válida.`;
+        } else {
+          notice.dataset.tone = sysMeta.noticeTone;
+          nTitle.textContent = sysMeta.noticeTitle;
+          nDesc.textContent = sysMeta.noticeDesc;
+        }
+      }
+
+      // Cinta UART y STM32
+      const setTxt = function (id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt(`tele-seq`, med.seq !== null && med.seq !== undefined ? String(med.seq) : `—`);
+      setTxt(`tele-tramas-ok`, uart.tramas_ok !== undefined ? String(uart.tramas_ok) : `—`);
+      setTxt(`tele-perdidas`, uart.perdidas !== undefined ? String(uart.perdidas) : `—`);
+      setTxt(`tele-err-uart`, `${uart.err_checksum ?? 0} / ${uart.err_trama ?? 0}`);
+      setTxt(`tele-seg-ultima`, uart.seg_desde_ultima !== null && uart.seg_desde_ultima !== undefined ? `${uart.seg_desde_ultima} s` : `—`);
+      setTxt(`tele-err-sensor`, stm ? String(stm.err_i2c) : `—`);
+      setTxt(`tele-stm32`, stm ? `v${stm.fw} · ${formatUptime(stm.uptime_s)}` : `Sin STA`);
+
+      // JSON crudo
+      const rawEstado = document.getElementById(`raw-estado-json`);
+      if (rawEstado) rawEstado.textContent = JSON.stringify(data, null, 2);
+    }
+
+    /* ------------------------------------------------------------
+       Módulo HistoryChart: gráficas SVG locales (sin CDN externo)
+       ------------------------------------------------------------ */
+    function renderSingleSvgChart(opts) {
+      const svg = document.getElementById(opts.svgId);
+      const tooltip = document.getElementById(opts.tooltipId);
+      if (!svg) return;
+
+      const filas = opts.filas;
+      const accessor = opts.accessor;
+      const safeMin = opts.safeMin;
+      const safeMax = opts.safeMax;
+      const unit = opts.unit;
+      const lineColor = opts.lineColor;
+      const bandColor = opts.bandColor;
+
+      const validPoints = [];
+      for (let i = 0; i < filas.length; i++) {
+        const f = filas[i];
+        const obj = f[accessor];
+        if (obj && typeof obj.prom === 'number') {
+          validPoints.push({ idx: i, min: obj.min, prom: obj.prom, max: obj.max });
+        }
+      }
+
+      const W = 600;
+      const H = 260;
+      const padL = 46;
+      const padR = 16;
+      const padT = 18;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let yMin = safeMin;
+      let yMax = safeMax;
+      for (let i = 0; i < validPoints.length; i++) {
+        if (validPoints[i].min < yMin) yMin = validPoints[i].min;
+        if (validPoints[i].max > yMax) yMax = validPoints[i].max;
+      }
+      const margin = Math.max(1, (yMax - yMin) * 0.14);
+      yMin = Math.floor(yMin - margin);
+      yMax = Math.ceil(yMax + margin);
+      if (yMax <= yMin) yMax = yMin + 2;
+
+      const xFor = function (idx) {
+        if (filas.length <= 1) return padL + plotW / 2;
+        return padL + (idx / (filas.length - 1)) * plotW;
+      };
+      const yFor = function (val) {
+        return padT + ((yMax - val) / (yMax - yMin)) * plotH;
+      };
+
+      const parts = [];
+
+      // Banda de conservación objetivo
+      const safeYTop = yFor(safeMax);
+      const safeYBot = yFor(safeMin);
+      parts.push(`<rect x="${padL}" y="${safeYTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, safeYBot - safeYTop).toFixed(1)}" fill="var(--positive-container)" opacity="0.65"></rect>`);
+      parts.push(`<line x1="${padL}" y1="${safeYTop.toFixed(1)}" x2="${W - padR}" y2="${safeYTop.toFixed(1)}" stroke="var(--positive)" stroke-width="1" stroke-dasharray="4 3"></line>`);
+      parts.push(`<line x1="${padL}" y1="${safeYBot.toFixed(1)}" x2="${W - padR}" y2="${safeYBot.toFixed(1)}" stroke="var(--positive)" stroke-width="1" stroke-dasharray="4 3"></line>`);
+
+      // Rejilla horizontal y etiquetas eje Y
+      const steps = 4;
+      for (let s = 0; s <= steps; s++) {
+        const yVal = yMin + ((yMax - yMin) * s) / steps;
+        const yPos = yFor(yVal);
+        parts.push(`<line x1="${padL}" y1="${yPos.toFixed(1)}" x2="${W - padR}" y2="${yPos.toFixed(1)}" stroke="var(--outline-variant)" stroke-width="1"></line>`);
+        parts.push(`<text x="${padL - 6}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${yVal.toFixed(0)}</text>`);
+      }
+
+      // Eje X etiquetas (inicio, medio, fin)
+      if (filas.length > 0) {
+        const tickIdxs = filas.length === 1 ? [0] : [0, Math.floor((filas.length - 1) / 2), filas.length - 1];
+        for (let t = 0; t < tickIdxs.length; t++) {
+          const ti = tickIdxs[t];
+          const tx = xFor(ti);
+          const anchor = t === 0 ? `start` : (t === tickIdxs.length - 1 ? `end` : `middle`);
+          const lbl = formatUnixTime(filas[ti].inicio, appState.hours > 24);
+          parts.push(`<text x="${tx.toFixed(1)}" y="${H - 10}" text-anchor="${anchor}" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${lbl}</text>`);
+        }
+      }
+
+      // Segmentos contiguos (se cortan donde n_validas === 0)
+      const segments = [];
+      let currentSeg = [];
+      for (let i = 0; i < filas.length; i++) {
+        const obj = filas[i][accessor];
+        if (obj && typeof obj.prom === 'number') {
+          currentSeg.push({ idx: i, obj: obj });
+        } else if (currentSeg.length > 0) {
+          segments.push(currentSeg);
+          currentSeg = [];
+        }
+      }
+      if (currentSeg.length > 0) segments.push(currentSeg);
+
+      for (let s = 0; s < segments.length; s++) {
+        const seg = segments[s];
+        if (seg.length >= 2) {
+          // Banda Min-Max
+          const topPts = seg.map(function (p) { return `${xFor(p.idx).toFixed(1)},${yFor(p.obj.max).toFixed(1)}`; });
+          const botPts = seg.slice().reverse().map(function (p) { return `${xFor(p.idx).toFixed(1)},${yFor(p.obj.min).toFixed(1)}`; });
+          parts.push(`<polygon points="${topPts.concat(botPts).join(' ')}" fill="${bandColor}" opacity="0.22"></polygon>`);
+
+          // Línea promedio
+          const linePts = seg.map(function (p) { return `${xFor(p.idx).toFixed(1)},${yFor(p.obj.prom).toFixed(1)}`; }).join(` `);
+          parts.push(`<polyline points="${linePts}" fill="none" stroke="${lineColor}" stroke-width="2"></polyline>`);
+        } else if (seg.length === 1) {
+          const p = seg[0];
+          parts.push(`<circle cx="${xFor(p.idx).toFixed(1)}" cy="${yFor(p.obj.prom).toFixed(1)}" r="3.5" fill="${lineColor}"></circle>`);
+        }
+      }
+
+      // Marcador interactivo de cursor
+      parts.push(`<line id="${opts.svgId}-cursor" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="var(--on-surface)" stroke-width="1" stroke-dasharray="2 2" visibility="hidden"></line>`);
+      parts.push(`<circle id="${opts.svgId}-dot" cx="0" cy="0" r="4" fill="${lineColor}" stroke="var(--background)" stroke-width="1.5" visibility="hidden"></circle>`);
+
+      svg.innerHTML = parts.join(``);
+
+      // Interactividad ratón, táctil y teclado (sin interacciones solo-hover)
+      let activeIdx = filas.length > 0 ? filas.length - 1 : 0;
+
+      function inspectIndex(idx) {
+        if (!filas.length) return;
+        const clampedIdx = Math.max(0, Math.min(filas.length - 1, idx));
+        activeIdx = clampedIdx;
+        const row = filas[clampedIdx];
+        if (!row) return;
+
+        const cursorEl = document.getElementById(`${opts.svgId}-cursor`);
+        const dotEl = document.getElementById(`${opts.svgId}-dot`);
+        const cx = xFor(clampedIdx);
+        if (cursorEl) {
+          cursorEl.setAttribute(`x1`, cx.toFixed(1));
+          cursorEl.setAttribute(`x2`, cx.toFixed(1));
+          cursorEl.setAttribute(`visibility`, `visible`);
+        }
+        const m = row[accessor];
+        if (dotEl) {
+          if (m && typeof m.prom === 'number') {
+            dotEl.setAttribute(`cx`, cx.toFixed(1));
+            dotEl.setAttribute(`cy`, yFor(m.prom).toFixed(1));
+            dotEl.setAttribute(`visibility`, `visible`);
+          } else {
+            dotEl.setAttribute(`visibility`, `hidden`);
+          }
+        }
+        if (tooltip) {
+          const tLabel = formatUnixTime(row.inicio, true);
+          if (m && typeof m.prom === 'number') {
+            tooltip.innerHTML = `<strong>${tLabel}</strong><br>Prom: ${m.prom.toFixed(2)} ${unit}<br>Mín: ${m.min.toFixed(2)} · Máx: ${m.max.toFixed(2)}<br>N válidas: ${row.n_validas}`;
+          } else {
+            tooltip.innerHTML = `<strong>${tLabel}</strong><br>Sin lecturas válidas (n = 0)`;
+          }
+          tooltip.classList.add(`is-visible`);
+        }
+      }
+
+      function clearInspection() {
+        const cursorEl = document.getElementById(`${opts.svgId}-cursor`);
+        const dotEl = document.getElementById(`${opts.svgId}-dot`);
+        if (cursorEl) cursorEl.setAttribute(`visibility`, `hidden`);
+        if (dotEl) dotEl.setAttribute(`visibility`, `hidden`);
+        if (tooltip) tooltip.classList.remove(`is-visible`);
+      }
+
+      function indexFromClientX(clientX) {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const norm = Math.max(0, Math.min(1, (relX - padL) / Math.max(1, plotW)));
+        return Math.round(norm * (filas.length - 1));
+      }
+
+      svg.onmousemove = function (ev) {
+        inspectIndex(indexFromClientX(ev.clientX));
+      };
+      svg.onmouseleave = clearInspection;
+      svg.ontouchstart = function (ev) {
+        if (ev.touches && ev.touches.length > 0) {
+          inspectIndex(indexFromClientX(ev.touches[0].clientX));
+        }
+      };
+      svg.ontouchmove = function (ev) {
+        if (ev.touches && ev.touches.length > 0) {
+          inspectIndex(indexFromClientX(ev.touches[0].clientX));
+        }
+      };
+      svg.onfocus = function () {
+        if (filas.length > 0) inspectIndex(activeIdx);
+      };
+      svg.onblur = clearInspection;
+      svg.onkeydown = function (ev) {
+        if (!filas.length) return;
+        if (ev.key === 'ArrowLeft') {
+          ev.preventDefault();
+          inspectIndex(activeIdx - 1);
+        } else if (ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          inspectIndex(activeIdx + 1);
+        } else if (ev.key === 'Home') {
+          ev.preventDefault();
+          inspectIndex(0);
+        } else if (ev.key === 'End') {
+          ev.preventDefault();
+          inspectIndex(filas.length - 1);
+        } else if (ev.key === 'Escape') {
+          clearInspection();
+        }
+      };
+    }
+
+    function renderHistorial(data) {
+      appState.latestHistorial = data;
+      const filas = Array.isArray(data.filas) ? data.filas : [];
+
+      const rawHoras = document.getElementById(`raw-horas-n`);
+      if (rawHoras) rawHoras.textContent = String(appState.hours);
+      const rawHist = document.getElementById(`raw-historial-json`);
+      if (rawHist) {
+        const preview = {
+          intervalo_s: data.intervalo_s,
+          total_filas: filas.length,
+          muestra_primeras_3: filas.slice(0, 3)
+        };
+        rawHist.textContent = JSON.stringify(preview, null, 2);
+      }
+
+      // Estadísticas resumen
+      let tSum = 0; let tMin = Infinity; let tMax = -Infinity; let tCnt = 0;
+      let hSum = 0; let hMin = Infinity; let hMax = -Infinity; let hCnt = 0;
+      let emptyCnt = 0;
+
+      for (let i = 0; i < filas.length; i++) {
+        const f = filas[i];
+        if (f.n_validas === 0 || !f.temp_c || !f.hr) {
+          emptyCnt++;
+          continue;
+        }
+        tSum += f.temp_c.prom;
+        if (f.temp_c.min < tMin) tMin = f.temp_c.min;
+        if (f.temp_c.max > tMax) tMax = f.temp_c.max;
+        tCnt++;
+
+        hSum += f.hr.prom;
+        if (f.hr.min < hMin) hMin = f.hr.min;
+        if (f.hr.max > hMax) hMax = f.hr.max;
+        hCnt++;
+      }
+
+      const setTxt = function (id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      if (tCnt > 0) {
+        setTxt(`sum-temp-prom`, `${(tSum / tCnt).toFixed(2)} °C`);
+        setTxt(`sum-temp-extremos`, `Mín: ${tMin.toFixed(2)} °C · Máx: ${tMax.toFixed(2)} °C`);
+      } else {
+        setTxt(`sum-temp-prom`, `—`);
+        setTxt(`sum-temp-extremos`, `Mín: — · Máx: —`);
+      }
+
+      if (hCnt > 0) {
+        setTxt(`sum-hr-prom`, `${(hSum / hCnt).toFixed(2)} %`);
+        setTxt(`sum-hr-extremos`, `Mín: ${hMin.toFixed(2)} % · Máx: ${hMax.toFixed(2)} %`);
+      } else {
+        setTxt(`sum-hr-prom`, `—`);
+        setTxt(`sum-hr-extremos`, `Mín: — · Máx: —`);
+      }
+
+      setTxt(`sum-cobertura`, `${tCnt} / ${filas.length}`);
+      setTxt(`sum-vacios`, `Intervalos vacíos (n = 0): ${emptyCnt}`);
+      setTxt(`sum-intervalo`, data.intervalo_s ? `${data.intervalo_s} s` : `—`);
+      setTxt(`sum-ventana-label`, `Ventana: últimas ${appState.hours} h`);
+
+      const emptyBox = document.getElementById(`history-empty-state`);
+      const chartsBox = document.getElementById(`charts-container`);
+      const tableToolbar = document.getElementById(`table-toolbar`);
+      const tableWrap = document.getElementById(`history-table-wrap`);
+
+      if (filas.length === 0) {
+        if (emptyBox) emptyBox.hidden = false;
+        if (chartsBox) chartsBox.hidden = true;
+        if (tableToolbar) tableToolbar.hidden = true;
+        if (tableWrap) tableWrap.hidden = true;
+        return;
+      }
+
+      if (emptyBox) emptyBox.hidden = true;
+      if (chartsBox) chartsBox.hidden = false;
+      if (tableToolbar) tableToolbar.hidden = false;
+      if (tableWrap) tableWrap.hidden = false;
+
+      renderSingleSvgChart({
+        svgId: `svg-chart-temp`,
+        tooltipId: `tooltip-temp`,
+        filas: filas,
+        accessor: `temp_c`,
+        safeMin: THRESHOLDS.tempMin,
+        safeMax: THRESHOLDS.tempMax,
+        unit: `°C`,
+        lineColor: `var(--data-1)`,
+        bandColor: `var(--data-1)`
+      });
+
+      renderSingleSvgChart({
+        svgId: `svg-chart-hr`,
+        tooltipId: `tooltip-hr`,
+        filas: filas,
+        accessor: `hr`,
+        safeMin: THRESHOLDS.hrMin,
+        safeMax: THRESHOLDS.hrMax,
+        unit: `% HR`,
+        lineColor: `var(--data-3)`,
+        bandColor: `var(--data-3)`
+      });
+
+      renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById(`history-tbody`);
+      if (!tbody || !appState.latestHistorial) return;
+
+      const filterEl = document.getElementById(`table-filter-select`);
+      const limitEl = document.getElementById(`table-limit-select`);
+      const filterVal = filterEl ? filterEl.value : `all`;
+      const limitVal = limitEl ? limitEl.value : `30`;
+
+      const filas = (appState.latestHistorial.filas || []).slice().reverse();
+      const filtered = filas.filter(function (f) {
+        if (filterVal === 'empty') return f.n_validas === 0 || !f.temp_c || !f.hr;
+        if (filterVal === 'alerts') {
+          if (!f.temp_c || !f.hr) return false;
+          const outT = f.temp_c.prom < THRESHOLDS.tempMin || f.temp_c.prom > THRESHOLDS.tempMax;
+          const outH = f.hr.prom < THRESHOLDS.hrMin || f.hr.prom > THRESHOLDS.hrMax;
+          return outT || outH;
+        }
+        return true;
+      });
+
+      const capped = limitVal === 'all' ? filtered : filtered.slice(0, Number(limitVal));
+
+      if (capped.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="helper">Ningún intervalo coincide con el filtro seleccionado.</td></tr>`;
+        return;
+      }
+
+      const rowsHtml = capped.map(function (f) {
+        const timeStr = formatUnixTime(f.inicio, true);
+        const horaBadge = f.hora_ok
+          ? `<span class="tag tag--ok">OK</span>`
+          : `<span class="tag tag--warn">Sin NTP</span>`;
+
+        if (f.n_validas === 0 || !f.temp_c || !f.hr) {
+          return `<tr>
+            <td class="mono-val">${escapeHtml(timeStr)}</td>
+            <td>${horaBadge}</td>
+            <td class="num-col">0</td>
+            <td class="num-col">—</td>
+            <td class="num-col">—</td>
+            <td class="num-col">—</td>
+            <td class="num-col">—</td>
+            <td class="num-col">—</td>
+            <td class="num-col">—</td>
+            <td><span class="tag tag--neutral">Sin lecturas</span></td>
+          </tr>`;
+        }
+
+        const outT = f.temp_c.prom < THRESHOLDS.tempMin || f.temp_c.prom > THRESHOLDS.tempMax;
+        const outH = f.hr.prom < THRESHOLDS.hrMin || f.hr.prom > THRESHOLDS.hrMax;
+        const evalBadge = outT || outH
+          ? `<span class="tag tag--error">Fuera de rango</span>`
+          : `<span class="tag tag--ok">En rango</span>`;
+
+        return `<tr>
+          <td class="mono-val">${escapeHtml(timeStr)}</td>
+          <td>${horaBadge}</td>
+          <td class="num-col">${f.n_validas}</td>
+          <td class="num-col">${f.temp_c.min.toFixed(2)}</td>
+          <td class="num-col"><strong>${f.temp_c.prom.toFixed(2)}</strong></td>
+          <td class="num-col">${f.temp_c.max.toFixed(2)}</td>
+          <td class="num-col">${f.hr.min.toFixed(2)}</td>
+          <td class="num-col"><strong>${f.hr.prom.toFixed(2)}</strong></td>
+          <td class="num-col">${f.hr.max.toFixed(2)}</td>
+          <td>${evalBadge}</td>
+        </tr>`;
+      }).join(``);
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    /* ------------------------------------------------------------
+       Manejadores de interacción (funciones hoisted para onclick)
+       ------------------------------------------------------------ */
+    async function refreshEstadoOnly() {
+      const estado = await fetchEstado();
+      renderEstado(estado);
+    }
+
+    async function refreshHistoryOnly() {
+      const hist = await fetchHistorial(appState.hours);
+      renderHistorial(hist);
+    }
+
+    async function refreshAllNow() {
+      await refreshEstadoOnly();
+      if (appState.mode === 'live') {
+        await syncLiveConfig();
+      }
+      await refreshHistoryOnly();
+    }
+
+    function startPolling() {
+      if (appState.pollTimerId) clearInterval(appState.pollTimerId);
+      appState.pollTimerId = setInterval(function () {
+        if (appState.pollingActive) {
+          refreshEstadoOnly();
+        }
+      }, 2000);
+    }
+
+    function togglePolling() {
+      appState.pollingActive = !appState.pollingActive;
+      const btn = document.getElementById(`btn-toggle-poll`);
+      const txt = document.getElementById(`txt-toggle-poll`);
+      if (btn) {
+        btn.classList.toggle(`is-selected`, appState.pollingActive);
+        btn.setAttribute(`aria-pressed`, appState.pollingActive ? `true` : `false`);
+      }
+      if (txt) {
+        txt.textContent = appState.pollingActive ? `Sondeo: 2 s` : `Sondeo: pausado`;
+      }
+    }
+
+    function toggleSimPanel() {
+      const panel = document.getElementById(`sim-panel`);
+      const btn = document.getElementById(`btn-toggle-sim`);
+      if (!panel) return;
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      if (btn) btn.setAttribute(`aria-expanded`, opening ? `true` : `false`);
+    }
+
+    function tryLiveConnection() {
+      appState.mode = 'detecting';
+      refreshAllNow();
+    }
+
+    function applySimScenario() {
+      const selEst = document.getElementById(`sim-estado-select`);
+      const selSens = document.getElementById(`sim-sensor-select`);
+      const selLink = document.getElementById(`sim-enlace-select`);
+      appState.mode = 'sim';
+      if (selEst) appState.simConfig.estadoSistema = Number(selEst.value);
+      if (selSens) appState.simConfig.estadoSensor = Number(selSens.value);
+      if (selLink) appState.simConfig.enlace = selLink.value;
+      refreshAllNow();
+    }
+
+    function updatePresetButtons(horas) {
+      const btns = document.querySelectorAll(`.preset-group button[data-horas]`);
+      for (let i = 0; i < btns.length; i++) {
+        const h = Number(btns[i].getAttribute(`data-horas`));
+        btns[i].classList.toggle(`is-selected`, h === horas);
+      }
+    }
+
+    function selectHoursPreset(horas) {
+      appState.hours = horas;
+      const input = document.getElementById(`input-horas`);
+      const msg = document.getElementById(`history-validation-msg`);
+      if (input) {
+        input.value = String(horas);
+        input.classList.remove(`is-error`);
+      }
+      if (msg) msg.textContent = ``;
+      updatePresetButtons(horas);
+      refreshHistoryOnly();
+    }
+
+    function applyCustomHours() {
+      const input = document.getElementById(`input-horas`);
+      const msg = document.getElementById(`history-validation-msg`);
+      if (!input) return;
+      const val = Number(input.value);
+      if (!Number.isInteger(val) || val < 1 || val > 168) {
+        input.classList.add(`is-error`);
+        if (msg) msg.textContent = `Rango inválido: GET /api/historial?horas=N exige un entero entre 1 y 168 horas (7 días).`;
+        return;
+      }
+      input.classList.remove(`is-error`);
+      if (msg) msg.textContent = ``;
+      appState.hours = val;
+      updatePresetButtons(val);
+      refreshHistoryOnly();
+    }
+
+    function toggleRawJson() {
+      const panel = document.getElementById(`raw-json-panel`);
+      const btn = document.getElementById(`btn-toggle-json`);
+      if (!panel) return;
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      if (btn) {
+        btn.setAttribute(`aria-expanded`, opening ? `true` : `false`);
+        btn.textContent = opening ? `Ocultar tramas JSON` : `Ver tramas JSON activas`;
+      }
+    }
+
+    // Inicialización al cargar la página
+    document.addEventListener(`DOMContentLoaded`, function () {
+      refreshAllNow();
+      startPolling();
+    });
+  </script>
+</body>
+</html>

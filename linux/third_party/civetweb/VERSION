@@ -1,0 +1,62 @@
+CivetWeb vendorizado para envmond (servidor HTTP embebido, Fase C)
+==================================================================
+
+Proyecto:  https://github.com/civetweb/civetweb
+Licencia:  MIT (seccion "Civetweb License" de LICENSE.md; las demas
+           secciones aplican solo a Lua, SQLite, Duktape y zlib, que NO se
+           compilan aqui)
+Commit:    3309a6cac05335aa4371a0c3750b42fbe05d3cb4
+           "Merge pull request #1383 ... actions/upload-artifact-7"
+Fecha:     2026-04-19T14:40:50Z (rama master)
+Version:   CIVETWEB_VERSION "1.17" (en desarrollo; la ultima release es v1.16)
+Archivo:   https://codeload.github.com/civetweb/civetweb/tar.gz/3309a6cac05335aa4371a0c3750b42fbe05d3cb4
+SHA-256 del tarball descargado el 2026-11-27:
+           b99ad9a02783ae92f6cd17a335fbd07547ac80d195876d348fe1c14d4e12533e
+           (GitHub no garantiza que el tarball sea identico byte a byte en
+           el tiempo; los SHA-256 de cada archivo, abajo, son la referencia)
+
+Archivos copiados sin modificar
+-------------------------------
+bf567777c38932fe77d76ffe23529e2f415ae7a5cdf8ed6200a2a0236acc8440  LICENSE.md
+a9e4e597a6898214774847a1d2b27dcc7a5990108e4e2dc7c2cf1084a92f4f80  include/civetweb.h
+f16cdefe7e9573668406c3ba4ba4bf9d3c2b76db13ce4db42a2c04813be3ca4d  src/civetweb.c
+aac46718291438a5c7d80cf8ce7a8a2ee462e95a45c746a19dfbbc5f57ec51d8  src/handle_form.inl
+80f140cf78c4d7171360c8213da7d8022713f64000a4410f4d0d6dd36535348c  src/match.inl
+0b9c95a45d00c4aa74c2ef0de24baad7f9961a95c3d5835a262a31173d0c3916  src/md5.inl
+e6455d9739845593e18c3ae756b6791cb051f57fafd40806b65ba56e2ff7b20b  src/response.inl
+2a371807ed7e4b6cf078251dd36df4ea3385becafdc4dd0c50d39f5258e59f6e  src/sort.inl
+
+Comprobar:  cd linux/third_party/civetweb && sha256sum -c VERSION.sha256
+Las .inl son exactamente las que civetweb.c incluye con las opciones de
+abajo (comprobado con "cc -H"). Sin parches propios.
+
+Opciones de compilacion (linux/Makefile)
+----------------------------------------
+-DNO_SSL -DNO_CGI -DNO_FILES_UPLOAD
+Sin USE_LUA, USE_DUKTAPE, USE_WEBSOCKET, USE_IPV6, USE_HTTP2, USE_ZLIB ni
+USE_SERVER_STATS. Se compila con -Wall -Wextra y sin -Werror (codigo de
+terceros); con este commit no produce advertencias en GCC.
+Opciones de arranque (linux/src/http.c): num_threads=2,
+enable_directory_listing=no, request_timeout_ms=10000.
+
+Por que no la release v1.16 (2023-04-10)
+----------------------------------------
+Correcciones posteriores a v1.16 incluidas en este commit (todas son
+ancestros de 3309a6ca, comprobado con la API de comparacion de GitHub):
+- 4f4593ca (2024-02-28) fix Integer overflow
+- 95ef692f (2024-02-28) fix the negation overflow
+- 76e222bc (2025-06-21) Fix heap overflow in directory URI slash redirection
+- c5844556 (2025-09-02) PR #1347: fix heap overflow in directory URI
+  redirection (procesamiento de URI)
+- 782e1890 (2025-09-02) Make parsing of URL encoded forms more robust
+- d110e873 (2026-04-19) Fix memory allocation condition for websocket payload
+  (WebSocket no se compila aqui; se menciona por completitud)
+
+Por que no 588860e3 (el commit siguiente, ultimo de master)
+-----------------------------------------------------------
+588860e3 ("Refactor request handling: don't allow chunked encoding and
+content length", 2026-04-19) no compila: errores de sintaxis en
+get_request() (variable "cl" no declarada, "if" mal cerrado) y su propio CI
+(CodeQL Analyze) falla. Decision de Mateo: usar su padre 3309a6ca, que
+compila y pasa todo el CI. Pendiente: revisar cuando CivetWeb publique
+la correccion de chunked + Content-Length y actualizar este directorio.

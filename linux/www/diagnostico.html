@@ -1,0 +1,190 @@
+<!doctype html>
+<!--
+  Diagnóstico de envmond (RF-60 a RF-64, UC-06): GET /api/diagnostico cada 2 s.
+  Comparte index.css con el dashboard. Sin JS ni CSS en línea (CSP).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico del monitor</title>
+<link rel="stylesheet" href="/index.css">
+<script src="/diagnostico.js" defer></script>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="top-header">
+      <div>
+        <nav class="nav-principal" aria-label="Páginas del equipo">
+          <a href="/">Inicio</a>
+          <a href="/diagnostico.html" aria-current="page">Diagnóstico</a>
+          <a href="/ajustes.html">Ajustes</a>
+        </nav>
+        <p class="label">Soporte técnico · GET /api/diagnostico cada 2 s</p>
+        <h1 class="headline">Diagnóstico del <strong>equipo</strong></h1>
+        <div class="header-meta">
+          <span class="tag tag--neutral" id="badge-origen">Consultando…</span>
+          <span class="helper mono-val" id="label-ts">Datos de: —</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice-strip" id="system-notice" data-tone="warn" role="status" aria-live="polite">
+      <div class="notice-main">
+        <svg class="notice-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 5.5V9.5M9 12.5V12.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+        <div>
+          <p class="notice-title" id="notice-title">Consultando el equipo…</p>
+          <p class="notice-desc" id="notice-desc"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sistema (RF-60) -->
+    <section class="section-block" aria-labelledby="sec-sistema">
+      <div class="section-head">
+        <div>
+          <p class="label">RF-60 · sistema</p>
+          <h2 class="section-title" id="sec-sistema">CPU, memoria y almacenamiento</h2>
+        </div>
+      </div>
+      <div class="diag-grid">
+        <div class="summary-tile">
+          <span class="label">CPU del sistema</span>
+          <span class="summary-fig" id="sis-cpu">—</span>
+          <div class="barra" aria-hidden="true"><div class="barra-relleno" id="barra-cpu"></div></div>
+        </div>
+        <div class="summary-tile">
+          <span class="label">Memoria en uso</span>
+          <span class="summary-fig" id="sis-mem">—</span>
+          <div class="barra" aria-hidden="true"><div class="barra-relleno" id="barra-mem"></div></div>
+          <span class="helper mono-val" id="sis-mem-det">Disponible: — de —</span>
+        </div>
+        <div class="summary-tile">
+          <span class="label">Almacenamiento en uso</span>
+          <span class="summary-fig" id="sis-disco">—</span>
+          <div class="barra" aria-hidden="true"><div class="barra-relleno" id="barra-disco"></div></div>
+          <span class="helper mono-val" id="sis-disco-det">Libre: — de —</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Red (RF-61) -->
+    <section class="section-block" aria-labelledby="sec-red">
+      <div class="section-head">
+        <div>
+          <p class="label">RF-61 · red</p>
+          <h2 class="section-title" id="sec-red">Interfaces y puertos en escucha</h2>
+        </div>
+        <p class="helper">El proceso de los sockets de otros usuarios figura como «desconocido»: el servicio no tiene permiso para leerlos.</p>
+      </div>
+      <div class="tablas-red">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Interfaz</th><th class="num-col">Bytes recibidos</th><th class="num-col">Bytes enviados</th></tr></thead>
+            <tbody id="tabla-interfaces"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Protocolo</th><th class="num-col">Puerto</th><th>Proceso</th></tr></thead>
+            <tbody id="tabla-puertos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- UART (RF-62) -->
+    <section class="section-block" aria-labelledby="sec-uart">
+      <div class="section-head">
+        <div>
+          <p class="label">RF-62 · periféricos</p>
+          <h2 class="section-title" id="sec-uart">Enlace UART con el STM32</h2>
+        </div>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-cell"><span class="label">Bytes recibidos</span><span class="tele-val" id="u-bytes-rx">—</span></div>
+        <div class="tele-cell"><span class="label">Bytes enviados</span><span class="tele-val" id="u-bytes-tx">—</span></div>
+        <div class="tele-cell"><span class="label">Tramas recibidas OK</span><span class="tele-val" id="u-tramas-rx">—</span></div>
+        <div class="tele-cell"><span class="label">Tramas enviadas</span><span class="tele-val" id="u-tramas-tx">—</span></div>
+        <div class="tele-cell"><span class="label">Errores de checksum</span><span class="tele-val" id="u-err-checksum">—</span></div>
+        <div class="tele-cell"><span class="label">Errores de trama</span><span class="tele-val" id="u-err-trama">—</span></div>
+        <div class="tele-cell"><span class="label">Tipos desconocidos</span><span class="tele-val" id="u-desconocidas">—</span></div>
+        <div class="tele-cell"><span class="label">Tramas perdidas</span><span class="tele-val" id="u-perdidas">—</span></div>
+        <div class="tele-cell"><span class="label">Desde la última trama</span><span class="tele-val" id="u-seg">—</span></div>
+      </div>
+    </section>
+
+    <!-- STM32 (RF-63) -->
+    <section class="section-block" aria-labelledby="sec-stm32">
+      <div class="section-head">
+        <div>
+          <p class="label">RF-63 · microcontrolador</p>
+          <h2 class="section-title" id="sec-stm32">STM32</h2>
+        </div>
+        <span class="tag tag--neutral" id="tag-stm32">—</span>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-cell"><span class="label">Uptime</span><span class="tele-val" id="s-uptime">—</span></div>
+        <div class="tele-cell"><span class="label">Errores del sensor</span><span class="tele-val" id="s-err-sensor">—</span></div>
+        <div class="tele-cell"><span class="label">Causa del último reset</span><span class="tele-val" id="s-causa">—</span></div>
+        <div class="tele-cell"><span class="label">Firmware</span><span class="tele-val" id="s-fw">—</span></div>
+        <div class="tele-cell"><span class="label">Lazo máximo</span><span class="tele-val" id="s-lazo">—</span></div>
+        <div class="tele-cell"><span class="label">Pila libre</span><span class="tele-val" id="s-pila">—</span></div>
+      </div>
+    </section>
+
+    <!-- envmond (RF-64) -->
+    <section class="section-block" aria-labelledby="sec-envmond">
+      <div class="section-head">
+        <div>
+          <p class="label">RF-64 · servicio</p>
+          <h2 class="section-title" id="sec-envmond">Consumo de envmond</h2>
+        </div>
+      </div>
+      <div class="diag-grid">
+        <div class="summary-tile"><span class="label">Memoria residente (RSS)</span><span class="summary-fig" id="e-rss">—</span></div>
+        <div class="summary-tile"><span class="label">CPU del proceso</span><span class="summary-fig" id="e-cpu">—</span></div>
+        <div class="summary-tile"><span class="label">Descriptores abiertos</span><span class="summary-fig" id="e-fds">—</span></div>
+      </div>
+    </section>
+
+    <!-- Tramas JSON (sección del diseño de Juan Fernando, movida aquí) -->
+    <section class="section-block" aria-labelledby="sec-arquitectura">
+      <div class="section-head">
+        <div>
+          <p class="label">Arquitectura y seguridad · RNF-12 / PS-10</p>
+          <h2 class="section-title" id="sec-arquitectura">Contrato API y política CSP sin dependencias externas</h2>
+        </div>
+        <button type="button" class="btn btn--ghost" id="btn-toggle-json" aria-expanded="false" aria-controls="raw-json-panel">
+          Ver tramas JSON activas
+        </button>
+      </div>
+
+      <div class="arch-grid" id="raw-json-panel" hidden>
+        <div class="arch-card">
+          <div class="kpi-top">
+            <p class="label">GET /api/diagnostico</p>
+            <span class="tag tag--neutral mono-val">Cache-Control: no-store</span>
+          </div>
+          <pre class="code-box" id="raw-diagnostico-json">—</pre>
+        </div>
+        <div class="arch-card">
+          <div class="kpi-top">
+            <p class="label">GET /api/estado</p>
+            <span class="tag tag--neutral mono-val">solo con este panel abierto</span>
+          </div>
+          <pre class="code-box" id="raw-estado-json">—</pre>
+        </div>
+      </div>
+
+      <footer class="footer-note">
+        <span>Política CSP: <code>default-src 'self'; frame-ancestors 'none'</code> · sin CDN ni recursos externos · gráficas SVG locales.</span>
+        <span>Contrato de la API: docs/interfaces.md §2 y §2bis.</span>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

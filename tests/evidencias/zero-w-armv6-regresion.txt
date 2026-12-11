@@ -1,0 +1,35 @@
+Regresión en ARMv6 sobre c8da002c00b87c0d9b88f7a027e462e693016155 (base 241a600)
+Fecha 2026-11-29, Raspberry Pi Zero W, Raspberry Pi OS 32 bits, GCC 14.2.0
+UART virtual, CMocka y socat en directorios privados.
+
+make -C tests check CC=gcc
+PASS: CRC bit errors, exhaustive conversion, protocol vectors, re-sync, size limits and parser stress
+firmware control OK
+DHT11 decode, pulse classification, and UART vectors OK
+DHT11 -> env_protocol -> parser envmond: PASS
+
+make -C linux clean all check CC=gcc
+Ran 7 tests in 8.877s
+OK
+ELF 32-bit LSB executable, ARM, EABI5, interpreter /lib/ld-linux-armhf.so.3
+Tag_CPU_arch: v6
+Tag_ABI_VFP_args: VFP registers
+
+make -C linux tests/test_metrics test_servicio CC=gcc
+[       OK ] reset_incompleto_espera_al_proximo_reintento
+[  PASSED  ] 14 test(s).
+./linux/tests/test_metrics
+[       OK ] test_metrics_collection_fixtures
+[       OK ] test_metrics_real_host
+[  PASSED  ] 2 test(s).
+
+make -C linux integracion CC=gcc
+== 83/83 comprobaciones correctas ==
+
+pio run -d firmware -e nucleo_l432kc
+nucleo_l432kc  SUCCESS
+Flash 12224 B, RAM estática 580 B
+firmware.bin SHA-256 52a1083770a7756100008d63a09623e60d98d7dc96d01c11536b4fd8fedb27e6
+
+SHA-256 del log nativo completo 9f01ff0c17237cbe4fce027867d9eaec8d3058bd915ab360fb5616045306cb21
+SHA-256 del log de PlatformIO 58f526ef56739d48a01d399ab3664f80e3c8469c6e5110ad7f836c2799bad2c4

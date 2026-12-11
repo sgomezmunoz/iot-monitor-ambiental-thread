@@ -1,0 +1,29 @@
+/* Hoja de estilo comun de envmond. Sin recursos externos (RNF-12). */
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 1rem; font-family: system-ui, sans-serif; line-height: 1.4;
+  color: #1d2327; background: #f4f5f6; max-width: 40rem; margin-inline: auto;
+}
+h1 { font-size: 1.4rem; margin: .2rem 0 1rem; }
+h2 { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
+p.ayuda, .nota { color: #50575e; font-size: .9rem; }
+.aviso { background: #fcf9e8; border-left: 4px solid #dba617; padding: .5rem .8rem; }
+form, .tarjeta { background: #fff; border-radius: .5rem; padding: 1rem; box-shadow: 0 1px 2px #0002; }
+fieldset { border: 0; padding: 0; margin: 0 0 .8rem; }
+legend { font-weight: 600; margin-bottom: .3rem; }
+label { display: block; margin: .6rem 0 .2rem; font-weight: 500; }
+input { width: 100%; padding: .55rem; font-size: 1rem; border: 1px solid #8c8f94; border-radius: .3rem; }
+input[aria-invalid="true"] { border-color: #d63638; background: #fcf0f1; }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.error { color: #b32d2e; font-size: .9rem; min-height: 1.1em; margin: .15rem 0 0; }
+button {
+  margin-top: 1rem; width: 100%; padding: .7rem; font-size: 1rem; border: 0; border-radius: .3rem;
+  background: #2271b1; color: #fff; font-weight: 600;
+}
+button:disabled { background: #8c8f94; }
+#mensaje { margin-top: .8rem; font-weight: 600; }
+#mensaje.ok { color: #00733a; }
+#mensaje.mal { color: #b32d2e; }
+.valor { font-size: 2rem; font-weight: 700; }
+.sin-datos { color: #b32d2e; }
+nav a { margin-right: 1rem; }

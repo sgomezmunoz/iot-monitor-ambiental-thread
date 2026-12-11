@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  Dashboard de envmond: medición actual, estado y historial (RF-25, RF-30).
+  Basado en el diseño de Juan Fernando (docs/disenos/dashboard-v0-fercho.html),
+  adaptado a la CSP default-src 'self': nada de CSS, JS, manejadores de eventos
+  ni atributos de estilo en línea. El estilo está en index.css y la lógica en index.js.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor del gabinete</title>
+<link rel="stylesheet" href="/index.css">
+<script src="/index.js" defer></script>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="top-header">
+      <div>
+        <nav class="nav-principal" aria-label="Páginas del equipo">
+          <a href="/" aria-current="page">Inicio</a>
+          <a href="/diagnostico.html">Diagnóstico</a>
+          <a href="/ajustes.html">Ajustes</a>
+        </nav>
+        <p class="label">Sistema Inteligente de Monitoreo Ambiental · STM32 + envmond</p>
+        <h1 class="headline">Panel de seguimiento <strong>microclimático</strong></h1>
+        <div class="header-meta">
+          <span class="tag tag--neutral" id="badge-nombre">Gabinete: —</span>
+          <span class="tag tag--neutral" id="badge-origen">Consultando…</span>
+          <span class="helper mono-val" id="label-ultimo-poll">Último muestreo: —</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" class="btn btn--ghost is-selected" id="btn-toggle-poll" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8 4.5V8L10.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+          <span id="txt-toggle-poll">Sondeo: 2 s</span>
+        </button>
+        <button type="button" class="btn btn--primary" id="btn-refresh-now">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 2.5V5.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+          Actualizar ahora
+        </button>
+      </div>
+    </header>
+
+    <!-- Franja de notificación operativa -->
+    <div class="notice-strip" id="system-notice" data-tone="warn" role="status" aria-live="polite">
+      <div class="notice-main">
+        <svg class="notice-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 5.5V9.5M9 12.5V12.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+        <div>
+          <p class="notice-title" id="notice-title">Consultando el equipo…</p>
+          <p class="notice-desc" id="notice-desc"></p>
+        </div>
+      </div>
+      <span class="tag tag--neutral mono-val">GET /api/estado</span>
+    </div>
+
+    <!-- Sección 1: medición actual y estado -->
+    <section class="section-block" aria-labelledby="sec-tiempo-real">
+      <div class="section-head">
+        <div>
+          <p class="label">Telemetría instantánea · GET /api/estado</p>
+          <h2 class="section-title" id="sec-tiempo-real">Estado actual del gabinete y del sistema</h2>
+        </div>
+        <p class="helper">Medición del STM32 cada 3 s · la página consulta cada 2 s</p>
+      </div>
+
+      <div class="realtime-grid">
+        <!-- Tarjeta 1: temperatura -->
+        <article class="kpi-card is-focal card-wrapper" id="card-temp" data-state="warn">
+          <div class="kpi-top">
+            <p class="label">Temperatura ambiente</p>
+            <span class="tag tag--neutral" id="tag-temp">—</span>
+          </div>
+          <div>
+            <p class="key-value"><span id="val-temp">—</span><span class="key-unit">°C</span></p>
+            <p class="helper" id="desc-temp">—</p>
+          </div>
+          <div class="range-meter">
+            <div class="range-track" aria-hidden="true">
+              <div class="range-safe-zone" id="zone-temp" hidden></div>
+              <div class="range-marker" id="marker-temp" hidden></div>
+            </div>
+            <div class="range-bounds">
+              <span>10 °C</span>
+              <span id="bound-temp-target">Perfil: —</span>
+              <span>32 °C</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tarjeta 2: humedad relativa -->
+        <article class="kpi-card card-wrapper" id="card-hr" data-state="warn">
+          <div class="kpi-top">
+            <p class="label">Humedad relativa</p>
+            <span class="tag tag--neutral" id="tag-hr">—</span>
+          </div>
+          <div>
+            <p class="key-value"><span id="val-hr">—</span><span class="key-unit">% HR</span></p>
+            <p class="helper" id="desc-hr">—</p>
+          </div>
+          <div class="range-meter">
+            <div class="range-track" aria-hidden="true">
+              <div class="range-safe-zone" id="zone-hr" hidden></div>
+              <div class="range-marker" id="marker-hr" hidden></div>
+            </div>
+            <div class="range-bounds">
+              <span>15 %</span>
+              <span id="bound-hr-target">Perfil: —</span>
+              <span>80 %</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tarjeta 3: estado del sistema, sensor y espejo de los LED -->
+        <article class="kpi-card kpi-card--wide card-wrapper" id="card-sistema" data-state="warn">
+          <div class="kpi-top">
+            <p class="label">Estado del sistema y sensor</p>
+            <span class="tag tag--neutral" id="tag-sensor-validez">—</span>
+          </div>
+
+          <div class="state-row">
+            <div class="state-code-line">
+              <span class="tag tag--neutral mono-val" id="val-estado-codigo">SYS: —</span>
+              <span class="state-name" id="val-estado-nombre">—</span>
+            </div>
+            <p class="helper" id="desc-sensor-estado">—</p>
+          </div>
+
+          <div class="led-strip" aria-label="Indicación esperada de los LED del equipo">
+            <div class="led-item">
+              <span class="led-lamp led-lamp--desconocido" id="led-verde"></span>
+              <div>
+                <div class="label">LED verde</div>
+                <div class="helper" id="led-verde-txt">Desconocido</div>
+              </div>
+            </div>
+            <div class="led-item">
+              <span class="led-lamp led-lamp--desconocido" id="led-rojo"></span>
+              <div>
+                <div class="label">LED rojo</div>
+                <div class="helper" id="led-rojo-txt">Desconocido</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Cinta compacta de telemetría UART y STM32 -->
+      <div class="telemetry-strip" aria-label="Contadores UART y estado del STM32">
+        <div class="tele-cell"><span class="label">Secuencia ENV</span><span class="tele-val" id="tele-seq">—</span></div>
+        <div class="tele-cell"><span class="label">Tramas UART OK</span><span class="tele-val" id="tele-tramas-ok">—</span></div>
+        <div class="tele-cell"><span class="label">Tramas perdidas</span><span class="tele-val" id="tele-perdidas">—</span></div>
+        <div class="tele-cell"><span class="label">Err. checksum / trama</span><span class="tele-val" id="tele-err-uart">—</span></div>
+        <div class="tele-cell"><span class="label">Desde la última trama</span><span class="tele-val" id="tele-seg-ultima">—</span></div>
+        <div class="tele-cell"><span class="label">Errores del sensor</span><span class="tele-val" id="tele-err-sensor">—</span></div>
+        <div class="tele-cell"><span class="label">STM32 FW / Uptime</span><span class="tele-val" id="tele-stm32">—</span></div>
+      </div>
+    </section>
+
+    <!-- Sección 2: historial -->
+    <section class="section-block" aria-labelledby="sec-historial">
+      <div class="section-head">
+        <div>
+          <p class="label">Serie agregada por intervalo · GET /api/historial?horas=N · se actualiza cada 60 s</p>
+          <h2 class="section-title" id="sec-historial">Historial de promedios, mínimos y máximos</h2>
+        </div>
+
+        <div class="history-controls">
+          <div class="field-group">
+            <span class="field-label">Rango rápido (horas)</span>
+            <div class="preset-group" role="group" aria-label="Rangos de tiempo predefinidos">
+              <button type="button" class="btn btn--ghost" data-horas="1">1 h</button>
+              <button type="button" class="btn btn--ghost" data-horas="6">6 h</button>
+              <button type="button" class="btn btn--ghost is-selected" data-horas="24">24 h</button>
+              <button type="button" class="btn btn--ghost" data-horas="72">72 h</button>
+              <button type="button" class="btn btn--ghost" data-horas="168">168 h (7 d)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-horas">Horas (1–168)</label>
+            <input class="field-input field-input--compact" id="input-horas" type="number" min="1" max="168" value="24">
+          </div>
+
+          <button type="button" class="btn btn--primary" id="btn-query-history">Consultar</button>
+        </div>
+      </div>
+
+      <p class="helper" id="history-validation-msg" aria-live="polite"></p>
+
+      <!-- Resumen de la ventana -->
+      <div class="summary-grid" aria-label="Resumen de la ventana consultada">
+        <div class="summary-tile">
+          <span class="label">Temp. promedio ventana</span>
+          <span class="summary-fig" id="sum-temp-prom">—</span>
+          <span class="helper mono-val" id="sum-temp-extremos">Mín: — · Máx: —</span>
+        </div>
+        <div class="summary-tile">
+          <span class="label">HR promedio ventana</span>
+          <span class="summary-fig" id="sum-hr-prom">—</span>
+          <span class="helper mono-val" id="sum-hr-extremos">Mín: — · Máx: —</span>
+        </div>
+        <div class="summary-tile">
+          <span class="label">Intervalos con lectura válida</span>
+          <span class="summary-fig" id="sum-cobertura">—</span>
+          <span class="helper mono-val" id="sum-vacios">Intervalos vacíos: —</span>
+        </div>
+        <div class="summary-tile">
+          <span class="label">Intervalo de registro</span>
+          <span class="summary-fig" id="sum-intervalo">—</span>
+          <span class="helper mono-val" id="sum-ventana-label">Ventana: últimas 24 h</span>
+        </div>
+      </div>
+
+      <!-- Estado vacío: sin filas o sin conexión -->
+      <div class="empty-state" id="history-empty-state" hidden>
+        <p class="label">Sin filas históricas disponibles</p>
+        <p class="section-title" id="empty-state-title">No hay mediciones registradas en la ventana seleccionada</p>
+        <p class="helper" id="empty-state-desc"></p>
+      </div>
+
+      <!-- Gráficas SVG -->
+      <div class="charts-grid" id="charts-container" hidden>
+        <article class="chart-panel">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Temperatura del gabinete (°C)</h3>
+              <p class="label" id="chart-temp-sub">Promedio y banda Mín–Máx</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch legend-swatch--line-t"></span>Prom</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--band-t"></span>Mín–Máx</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--safe"></span>Perfil</span>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <svg class="chart-svg g-temp" id="svg-chart-temp" viewBox="0 0 600 260" tabindex="0" role="img" aria-label="Gráfica histórica de temperatura promedio, mínima y máxima. Use las flechas izquierda y derecha o toque para inspeccionar intervalos."></svg>
+            <div class="chart-tooltip" id="tooltip-temp"></div>
+          </div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Humedad relativa (% HR)</h3>
+              <p class="label" id="chart-hr-sub">Promedio y banda Mín–Máx</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch legend-swatch--line-h"></span>Prom</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--band-h"></span>Mín–Máx</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--safe"></span>Perfil</span>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <svg class="chart-svg g-hr" id="svg-chart-hr" viewBox="0 0 600 260" tabindex="0" role="img" aria-label="Gráfica histórica de humedad relativa promedio, mínima y máxima. Use las flechas izquierda y derecha o toque para inspeccionar intervalos."></svg>
+            <div class="chart-tooltip" id="tooltip-hr"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Tabla de intervalos -->
+      <div class="table-toolbar" id="table-toolbar" hidden>
+        <div class="field-group">
+          <label class="field-label" for="table-filter-select">Filtrar intervalos</label>
+          <select class="field-select" id="table-filter-select">
+            <option value="all">Todos los intervalos de la ventana</option>
+            <option value="alerts">Solo con promedio fuera del perfil</option>
+            <option value="empty">Solo intervalos sin lecturas válidas (n_validas = 0)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="table-limit-select">Filas visibles</label>
+          <select class="field-select" id="table-limit-select">
+            <option value="30">Últimos 30 intervalos</option>
+            <option value="80">Últimos 80 intervalos</option>
+            <option value="all">Todos los intervalos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="history-table-wrap" hidden>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Inicio intervalo</th>
+              <th>Hora</th>
+              <th class="num-col">N válidas</th>
+              <th class="num-col">Temp. mín</th>
+              <th class="num-col">Temp. prom</th>
+              <th class="num-col">Temp. máx</th>
+              <th class="num-col">HR mín</th>
+              <th class="num-col">HR prom</th>
+              <th class="num-col">HR máx</th>
+              <th>Evaluación</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+
+      <p class="helper">Una lectura o un promedio fuera del perfil indica una desviación respecto de los umbrales configurados, no un daño documental. La alarma del equipo solo se activa tras 5 lecturas válidas seguidas fuera del perfil.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+Fecha: 2026-12-04 (07:56, UTC-5)
+Commit: 2067c56
+/tmp/pu03_test/test_pu03.c:83:test_pu03_env_valores_negativos_y_campos_vacios:PASS
+/tmp/pu03_test/test_pu03.c:84:test_pu03_sta_con_y_sin_campo_opcional:PASS
+/tmp/pu03_test/test_pu03.c:85:test_pu03_buffer_insuficiente_y_nulos:PASS
+
+-----------------------
+3 Tests 0 Failures 0 Ignored 
+OK

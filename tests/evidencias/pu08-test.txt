@@ -1,0 +1,18 @@
+# Evidencia PU-08: pruebas CMocka del módulo metrics
+# Fecha: 2026-11-29 19:52:04 -0500
+# Commit: 241a6004c82853e378e83ad9243d65ac8cb0bb2f (main, Merge pull request #11 from anhenaobe/feat/envmond-web)
+# Comando: rm -f linux/tests/test_metrics && make -C linux tests/test_metrics && (cd linux && ./tests/test_metrics)
+# Ejecuta: Mateo (verificador de PU-08; implementa Juan Fernando)
+# Entorno: Linux 6.12.107+deb13-amd64 x86_64; cc (Debian 14.2.0-19) 14.2.0; valgrind-3.24.0; CMocka 1.1.7 (libcmocka-dev 1.1.7-3+b1)
+# ---- salida completa (stdout y stderr) ----
+make: se entra en el directorio '/home/mateo/proyectos/smart-environmental-monitoring-system/linux'
+cc -std=c11 -g -Wall -Wextra -Werror -Isrc src/metrics.c tests/test_metrics.c -o tests/test_metrics -lcmocka
+make: se sale del directorio '/home/mateo/proyectos/smart-environmental-monitoring-system/linux'
+[==========] tests: Running 2 test(s).
+[ RUN      ] test_metrics_collection_fixtures
+[       OK ] test_metrics_collection_fixtures
+[ RUN      ] test_metrics_real_host
+[       OK ] test_metrics_real_host
+[==========] tests: 2 test(s) run.
+[  PASSED  ] 2 test(s).
+# ---- código de salida: 0 ----

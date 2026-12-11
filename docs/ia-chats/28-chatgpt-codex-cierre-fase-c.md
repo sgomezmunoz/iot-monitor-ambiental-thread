@@ -1,0 +1,6 @@
+# Registro de asistencia IA #28 — Cierre documental de la Fase C
+
+- **Fecha:** 2026-12-01.
+- **Actividad delegada:** actualizar las referencias remotas, inventariar el trabajo local, revisar la documentación contra el código de `main` y consolidar la evidencia de despliegue del banco Zero W.
+- **Resultado y verificación:** `origin/main` se verificó en `4bbc2a2`. Las cuatro modificaciones de código y pruebas del DHT11 del árbol local coincidieron con los blobs de `main`. La revisión de Juan Fernando en el PR #11 confirma el §2bis. La auditoría encontró 51 requisitos y 53 pruebas con IDs válidos, sin coincidencias por nombre entre implementadores y verificadores. Se completó la referencia RF-40 a PF-05 y se agregó la aclaración de PU-08 conservando la fila histórica.
+- **Evidencia y pendientes:** se incorporaron resultados obtenidos sobre `4bbc2a2`, incluidas la medición de una hora y las limitaciones del diagnóstico. Las pruebas solicitadas para esta rama no se ejecutaron en esta sesión. Quedan pendientes la batería de pruebas, los casos reproducibles de PU-08 y las decisiones del equipo sobre RF-46, alcance IPv6 de RF-61 y criterio de dependencias de PS-05. Los estados de la matriz y los registros anteriores se conservaron. El informe original de despliegue se conserva en el banco local `evidencia-envmond-fase-c-20261201`.

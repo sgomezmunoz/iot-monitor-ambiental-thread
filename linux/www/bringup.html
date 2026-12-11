@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurar el monitor del gabinete</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/comun.js" defer></script>
+<script src="/bringup.js" defer></script>
+</head>
+<body>
+<h1>Configurar el monitor del gabinete</h1>
+<p class="ayuda">El equipo todavía no está configurado (bring-up, RF-40 y RF-41). Complete los datos y pulse <strong>Guardar</strong>. Los umbrales son un <strong>perfil sugerido y editable</strong> para papel (18–22 °C y 35–50 % HR); ajústelos según su colección.</p>
+
+<form id="formulario" novalidate>
+  <fieldset>
+    <legend>Equipo</legend>
+    <label for="nombre">Nombre del gabinete o del equipo</label>
+    <input id="nombre" name="nombre" maxlength="40" required autocomplete="off">
+    <p class="error" id="error-nombre"></p>
+
+    <label for="password">Contraseña de administrador (8 a 64 caracteres)</label>
+    <input id="password" name="password" type="password" minlength="8" maxlength="64" required autocomplete="new-password">
+    <p class="error" id="error-password"></p>
+
+    <label for="password2">Repita la contraseña</label>
+    <input id="password2" type="password" maxlength="64" required autocomplete="new-password">
+    <p class="error" id="error-password2"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Hora y registro</legend>
+    <label for="ntp">Servidor de hora (NTP); vacío si no hay internet</label>
+    <input id="ntp" name="ntp" maxlength="253" autocomplete="off" inputmode="url">
+    <p class="error" id="error-ntp"></p>
+    <p class="nota">Si el equipo no tiene la hora correcta, al guardar se toma la hora de este dispositivo.</p>
+
+    <div class="par">
+      <div>
+        <label for="intervalo_registro_s">Intervalo del historial (s)</label>
+        <input id="intervalo_registro_s" name="intervalo_registro_s" type="number" min="60" max="3600" step="1" required>
+        <p class="error" id="error-intervalo_registro_s"></p>
+      </div>
+      <div>
+        <label for="retencion_dias">Días de historial</label>
+        <input id="retencion_dias" name="retencion_dias" type="number" min="1" max="30" step="1" required>
+        <p class="error" id="error-retencion_dias"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Umbrales de alarma</legend>
+    <div class="par">
+      <div>
+        <label for="temp_min">Temperatura mínima (°C)</label>
+        <input id="temp_min" name="temp_min" type="number" min="-20" max="60" step="0.01" required>
+        <p class="error" id="error-temp_min"></p>
+      </div>
+      <div>
+        <label for="temp_max">Temperatura máxima (°C)</label>
+        <input id="temp_max" name="temp_max" type="number" min="-20" max="60" step="0.01" required>
+        <p class="error" id="error-temp_max"></p>
+      </div>
+      <div>
+        <label for="hr_min">Humedad mínima (% HR)</label>
+        <input id="hr_min" name="hr_min" type="number" min="5" max="95" step="0.01" required>
+        <p class="error" id="error-hr_min"></p>
+      </div>
+      <div>
+        <label for="hr_max">Humedad máxima (% HR)</label>
+        <input id="hr_max" name="hr_max" type="number" min="5" max="95" step="0.01" required>
+        <p class="error" id="error-hr_max"></p>
+      </div>
+    </div>
+    <p class="nota">Una alarma indica una desviación respecto del perfil elegido, no un daño documental.</p>
+  </fieldset>
+
+  <button type="submit" id="guardar">Guardar</button>
+  <p id="mensaje" role="status" aria-live="polite"></p>
+</form>
+</body>
+</html>

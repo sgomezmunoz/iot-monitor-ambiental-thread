@@ -1,0 +1,38 @@
+# Build
+build/
+*.o
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+linux/envmon
+linux/envmon-host
+linux/envmond
+linux/tests/sim_stm32
+linux/tests/crear_config
+
+# STM32CubeIDE
+firmware/**/Debug/
+firmware/**/Release/
+firmware/**/.settings/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Bring-up local
+firmware/.pio/
+linux/uart_probe
+linux/uart_probe-*
+tests/test_protocol
+tests/test_firmware_control
+tests/test_dht11
+tests/test_dht11_parser_compat
+__pycache__/
+
+# Binarios de pruebas unitarias de linux/ (los fuentes test_*.c siguen versionados)
+linux/tests/test_*
+!linux/tests/test_*.*
