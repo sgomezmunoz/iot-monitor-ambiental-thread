@@ -1,0 +1,17 @@
+/* Simulated fan: an external LED on GPIO10, lit while the fan is on.
+ * Wiring: GPIO10 (J1 pin 10) → 330 Ω → LED anode, LED cathode → GND (J1 pin 15).
+ */
+/ {
+	aliases {
+		fan-led = &fan_led;
+	};
+
+	fan_leds {
+		compatible = "gpio-leds";
+
+		fan_led: fan_led {
+			gpios = <&gpio0 10 GPIO_ACTIVE_HIGH>;
+			label = "Fan LED";
+		};
+	};
+};

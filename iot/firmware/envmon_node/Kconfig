@@ -1,0 +1,18 @@
+menu "envmon node"
+
+config ENVMON_SIMULATED
+	bool "Serve simulated readings on /env/air"
+	help
+	  Without a DHT22, serve a made-up temperature and humidity instead,
+	  marked with "s": 1 so nobody takes them for measurements. Enabled by
+	  roles/simulated.conf. Takes precedence over a sensor overlay.
+
+# CONFIG_ENVMON_LOG_LEVEL for the app's log modules; roles/coordinator.conf
+# lowers it to warnings.
+module = ENVMON
+module-str = envmon
+source "subsys/logging/Kconfig.template.log_config"
+
+endmenu
+
+source "Kconfig.zephyr"
