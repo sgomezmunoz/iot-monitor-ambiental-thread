@@ -5,7 +5,7 @@
  * env_parse() devuelve 0 tanto por checksum malo como por formato invalido y
  * env_rx_byte() acumula todo en un unico contador `errors`, pero el protocolo
  * (§2) exige contar por separado errores de checksum, de trama y tramas
- * desconocidas. Propuesta pendiente de acordar con Andrew: agregar en
+ * desconocidas. Propuesta pendiente: agregar en
  * firmware/ un env_parse_status() que devuelva OK / CHECKSUM / TRAMA; con eso
  * este archivo podria delegar el encuadre en env_protocol.c. Mientras tanto,
  * ambas implementaciones se prueban con los mismos vectores del protocolo

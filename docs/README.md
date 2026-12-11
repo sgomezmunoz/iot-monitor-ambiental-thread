@@ -2,20 +2,19 @@
 
 ## Orden de lectura (y de presentación)
 
-| # | Documento | Pregunta que responde | Responsable |
-|---|---|---|---|
-| 1 | [Descripción del sistema](descripcion-sistema.md) | ¿Qué problema resuelve y para quién? | Andrew |
-| 1a | [Criterios ambientales de conservación](criterios-conservacion.md) | ¿Qué números están sustentados por bibliografía y cuáles son decisiones de diseño? | Andrew (propuesta), revisión del equipo |
-| 2 | [Requerimientos](requerimientos.md) | ¿Qué debe hacer, con qué criterio medible? | Mateo |
-| 3 | [Arquitectura](arquitectura.md) | ¿Cómo está construido y por qué? | Mateo (redacción), Andrew (revisión técnica), Juan Fernando (UI/diagnóstico) |
-| 4 | [Matriz de verificación](matriz-verificacion.md) | ¿Cómo se demuestra que cumple, quién lo implementa y quién lo prueba? | Mateo y Juan Fernando |
+| # | Documento | Pregunta que responde |
+|---|---|---|
+| 1 | [Descripción del sistema](descripcion-sistema.md) | ¿Qué problema resuelve y para quién? |
+| 1a | [Criterios ambientales de conservación](criterios-conservacion.md) | ¿Qué números están sustentados por bibliografía y cuáles son decisiones de diseño? |
+| 2 | [Requerimientos](requerimientos.md) | ¿Qué debe hacer, con qué criterio medible? |
+| 3 | [Arquitectura](arquitectura.md) | ¿Cómo está construido y por qué? |
 
 ## Contratos entre partes
 
-| Documento | Conecta | Cambios aprobados por |
-|---|---|---|
-| [Protocolo UART](protocolo-uart.md) | STM32 ↔ `envmond` | Andrew (STM32) + Mateo (Linux), cambios acordados |
-| [Interfaces](interfaces.md) | `envmond` ↔ web, configuración y diagnóstico | Mateo (API) + Juan Fernando (web/diagnóstico) |
+| Documento | Conecta |
+|---|---|
+| [Protocolo UART](protocolo-uart.md) | STM32 ↔ `envmond` |
+| [Interfaces](interfaces.md) | `envmond` ↔ web, configuración y diagnóstico |
 
 ## Pruebas de desarrollo
 
@@ -26,12 +25,10 @@
 
 ## Producto y gestión
 
-| Documento | Contenido | Responsable |
-|---|---|---|
-| [Manual de usuario](manual-usuario.md) | Bring-up, uso diario, LED y factory reset para un usuario no experto | Mateo |
-| [Roles](roles.md) | Roles, regla de verificación cruzada y registro de aportes | Todos |
-| [Uso de IA](uso-ia.md) | Cuándo, cómo y para qué se usó IA, y cómo se verificó | Mateo |
-| [Chats de IA](ia-chats/) | Transcripciones de los chats registrados | Quien usó la herramienta |
+| Documento | Contenido |
+|---|---|
+| [Manual de usuario](manual-usuario.md) | Bring-up, uso diario, LED y factory reset para un usuario no experto |
+| [Uso de IA](uso-ia.md) | Declaración de uso de IA |
 
 ## Convenciones
 

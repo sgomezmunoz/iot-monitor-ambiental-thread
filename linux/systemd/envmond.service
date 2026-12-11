@@ -5,7 +5,7 @@
 #                                 Environment=ENVMOND_UART=/dev/ttyAMA0
 [Unit]
 Description=envmond: monitor ambiental del gabinete documental
-Documentation=https://github.com/anhenaobe/smart-environmental-monitoring-system
+Documentation=https://github.com/sgomezmunoz/iot-monitor-ambiental-thread
 After=local-fs.target systemd-tmpfiles-setup.service
 # Sin limite de reinicios: Restart=always debe recuperar el servicio
 # siempre (con RestartSec=1, el limite por defecto de 5 arranques en 10 s

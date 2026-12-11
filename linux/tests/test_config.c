@@ -3,7 +3,6 @@
  *   PU-07 guardado atomico con inyeccion de fallas (RF-43),
  *   PU-14 validacion de la configuracion (RF-42),
  *   PU-15 verificacion de la contrasena con hash crypt SHA-512 (RF-32).
- * La verificacion formal la hace otro integrante (docs/matriz-verificacion.md).
  */
 #define _GNU_SOURCE
 
@@ -224,7 +223,7 @@ static void pu14_minimo_no_menor_que_maximo(void **state) {
     assert_int_equal(m[CONFIG_CAMPO_HR_MAX], CONFIG_MOTIVO_ORDEN);
 }
 
-/* Decision de Mateo: max - min >= 2 x histeresis de RF-24 (1,0 °C y 4 puntos
+/* Decision de diseno: max - min >= 2 x histeresis de RF-24 (1,0 °C y 4 puntos
  * de HR); si no, la banda de desactivacion queda vacia y la alarma no se
  * apagaria nunca. */
 static void pu14_rango_minimo_por_histeresis(void **state) {

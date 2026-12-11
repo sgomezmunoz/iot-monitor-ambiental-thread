@@ -1,8 +1,7 @@
 # Monitor ambiental IoT con red Thread de ESP32-C6
 
 > **Proyecto de Desarrollo de IoT.** Parte del monitor ambiental del curso de Linux embebido
-> ([anhenaobe/smart-environmental-monitoring-system](https://github.com/anhenaobe/smart-environmental-monitoring-system),
-> commit `4d9ac93`) y le agrega una red Thread de tres ESP32-C6: un coordinador conectado por USB
+> y le agrega una red Thread de tres ESP32-C6: un coordinador conectado por USB
 > a la Raspberry Pi, un gabinete 2 inalámbrico con DHT22 y un ventilador simulado con un LED.
 > Firmware, puente y guía: [iot/README.md](iot/README.md). El resto de este documento describe el
 > proyecto base (gabinete 1: STM32 + DHT11 por UART), que no cambia.
@@ -48,7 +47,7 @@ Las inspecciones ocasionales de temperatura y humedad no revelan qué ocurrió f
 ## Estructura del repositorio
 
 ```
-docs/       Documentación: descripción, requerimientos, arquitectura, matriz, protocolo, manual, roles, uso de IA
+docs/       Documentación: descripción, requerimientos, arquitectura, protocolo, manual, uso de IA
 firmware/   Firmware STM32 (NUCLEO-L432KC / NUCLEO-L412KB)
 linux/      Servicio en C para la Raspberry Pi (src/, tests/)
 web/        Páginas estáticas de la interfaz web
@@ -57,23 +56,19 @@ hardware/   Conexionado, lista de materiales, fotos y carcasa
 
 ## Documentación
 
-Índice completo y orden de lectura en [docs/README.md](docs/README.md). Los cuatro documentos principales:
+Índice completo y orden de lectura en [docs/README.md](docs/README.md). Los tres documentos principales:
 
 1. [Descripción del sistema](docs/descripcion-sistema.md): qué problema resuelve y para quién.
    - [Criterios ambientales](docs/criterios-conservacion.md): fuentes, intervalos, incertidumbre y decisiones de diseño.
 2. [Análisis de requerimientos](docs/requerimientos.md): qué debe hacer, con criterios medibles.
 3. [Arquitectura de la solución](docs/arquitectura.md): cómo está construido.
-4. [Matriz de verificación](docs/matriz-verificacion.md): cómo se demuestra que cumple.
 
 ## Equipo
 
-| Integrante | Rol |
+| Integrante | Correo |
 |---|---|
-| Andrew | Firmware STM32, bring-up físico de Raspberry Pi Zero W, cableado, alimentación, montaje y pruebas de hardware |
-| Mateo | Servicio Linux `envmond` (UART, datos, alarmas, reset, HTTP/API y páginas de configuración), vistas web (inicio, historial y diagnóstico), manual de usuario, matriz e IA |
-| Juan Fernando | Carcasa y video (con Andrew) |
-
-Detalle en [roles.md](docs/roles.md).
+| Samuel Elias Gomez Munoz | sgomezmu@unal.edu.co |
+| Juan Fernando Martinez Cabrera | jumartinezcab@unal.edu.co |
 
 ## Plan de trabajo
 

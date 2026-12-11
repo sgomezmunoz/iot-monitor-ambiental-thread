@@ -2,7 +2,6 @@
  * Pruebas de desarrollo del modulo alarm de envmond:
  *   PU-13 histeresis y persistencia de la alarma (RF-24), y la frescura
  *   "sin datos" de RF-25 (la prueba formal de RF-25 es PI-05).
- * La verificacion formal la hace otro integrante (docs/matriz-verificacion.md).
  */
 #include <stdarg.h>
 #include <stddef.h>
@@ -293,7 +292,7 @@ static void rf25_env_invalida_invalida_de_inmediato(void **state) {
 
 /* Con ENV cada 3 s, una sola trama perdida deja 6 s sin dato valido: la web
  * muestra "sin datos" entre los 5 y los 6 s. Comportamiento esperado de
- * RF-25 en main; queda anotado para proponer otro umbral a Andrew. */
+ * RF-25 en main; queda anotado para proponer otro umbral. */
 static void rf25_una_trama_perdida_da_sin_datos_momentaneo(void **state) {
     (void)state;
     sim_t s;

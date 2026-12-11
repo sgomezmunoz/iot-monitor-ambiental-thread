@@ -2,7 +2,7 @@
 
 Versión: 0.4 (incluye la API HTTP de la Fase C)
 
-Estos contratos separan el trabajo de cada rol. Para cambiar uno se necesita el acuerdo de los dos roles que conecta.
+Estos contratos separan los componentes. Para cambiar uno se necesita el acuerdo del equipo.
 
 ```
  STM32 ──UART──► envmond (estado en RAM) ──HTTP/JSON──► web / diagnóstico
@@ -12,11 +12,11 @@ Estos contratos separan el trabajo de cada rol. Para cambiar uno se necesita el 
 
 ## 1. UART STM32 ↔ `envmond`
 
-Definido en [protocolo-uart.md](protocolo-uart.md). **Andrew implementa el extremo STM32 y Mateo el extremo Linux**. Ambos acuerdan las modificaciones al contrato antes de cambiar código; Juan Fernando utiliza los vectores para verificar la integración.
+Definido en [protocolo-uart.md](protocolo-uart.md). Las modificaciones al contrato se acuerdan antes de cambiar código en el STM32 o en Linux; los vectores del protocolo sirven para verificar la integración.
 
 ## 2. Estado actual: `envmond` → web e instrumentación
 
-`envmond` conserva el último estado en RAM y lo publica con `GET /api/estado`. No se requiere archivo JSON intermedio. Mateo mantiene el formato y los códigos de error de esta API; Mateo construye también las vistas que la consultan (desde el 2026-11-29, por acuerdo del equipo; ver [roles.md](roles.md)). Ejemplo de respuesta:
+`envmond` conserva el último estado en RAM y lo publica con `GET /api/estado`. No se requiere archivo JSON intermedio. Ejemplo de respuesta:
 
 ```json
 {
@@ -34,7 +34,7 @@ Definido en [protocolo-uart.md](protocolo-uart.md). **Andrew implementa el extre
 - `stm32.err_i2c` conserva el nombre legado del contrato y cuenta fallas de comunicación del sensor DHT11 (estados 1 y 2); mostrar «Errores del sensor» en diagnóstico.
 - La frecuencia normal de ENV es 3 s; el resumen histórico se agrega por tiempo, no por conteo fijo de tramas. SYS conserva 1 Hz.
 - Cuando `medicion.valida = false`, `temp_c` y `hr` valen `null`.
-- El registro histórico del propio `envmond` (Mateo) consume las muestras validadas en memoria y las agrega por minuto, sin leer un archivo JSON.
+- El registro histórico del propio `envmond` consume las muestras validadas en memoria y las agrega por minuto, sin leer un archivo JSON.
 
 #### Nodos Thread (Fase 6)
 
@@ -54,7 +54,7 @@ Definido en [protocolo-uart.md](protocolo-uart.md). **Andrew implementa el extre
 
 ## 2bis. API HTTP de `envmond`
 
-Contrato de Mateo para la Fase C, revisado por Juan Fernando en el PR #11. Completa §2 con endpoints, `nombre` y reglas comunes. La unidad de sistema sirve HTTP en el puerto 80 mediante CivetWeb dentro de `envmond`. [Revisión del PR #11](https://github.com/anhenaobe/smart-environmental-monitoring-system/pull/11)
+Contrato para la Fase C. Completa §2 con endpoints, `nombre` y reglas comunes. La unidad de sistema sirve HTTP en el puerto 80 mediante CivetWeb dentro de `envmond`.
 
 ### Reglas comunes
 

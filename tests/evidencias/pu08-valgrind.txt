@@ -2,7 +2,6 @@
 # Fecha: 2026-11-29 19:52:04 -0500
 # Commit: 241a6004c82853e378e83ad9243d65ac8cb0bb2f (main)
 # Comando: (cd linux && valgrind --leak-check=full --error-exitcode=1 ./tests/test_metrics)  [mismos flags que make -C linux valgrind]
-# Ejecuta: Mateo (verificador de PU-08; implementa Juan Fernando)
 # Entorno: Linux 6.12.107+deb13-amd64 x86_64; cc (Debian 14.2.0-19) 14.2.0; valgrind-3.24.0; CMocka 1.1.7 (libcmocka-dev 1.1.7-3+b1)
 # ---- salida completa (stdout y stderr) ----
 ==8278== Memcheck, a memory error detector

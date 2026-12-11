@@ -57,6 +57,6 @@ Por que no 588860e3 (el commit siguiente, ultimo de master)
 588860e3 ("Refactor request handling: don't allow chunked encoding and
 content length", 2026-04-19) no compila: errores de sintaxis en
 get_request() (variable "cl" no declarada, "if" mal cerrado) y su propio CI
-(CodeQL Analyze) falla. Decision de Mateo: usar su padre 3309a6ca, que
+(CodeQL Analyze) falla. Decision: usar su padre 3309a6ca, que
 compila y pasa todo el CI. Pendiente: revisar cuando CivetWeb publique
 la correccion de chunked + Content-Length y actualizar este directorio.

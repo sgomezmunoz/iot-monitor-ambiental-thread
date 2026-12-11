@@ -1,8 +1,7 @@
 /*
  * envmond: servicio Linux del monitor ambiental (docs/arquitectura.md §5).
  *
- * Un hilo de servicio + hilos HTTP de CivetWeb con mutex (decision de
- * Mateo). Este hilo ejecuta el lazo poll(): UART no bloqueante, signalfd
+ * Un hilo de servicio + hilos HTTP de CivetWeb con mutex. Este hilo ejecuta el lazo poll(): UART no bloqueante, signalfd
  * para SIGTERM/SIGINT, el eventfd del puente (pedidos de la web), la FIFO
  * de nodos Thread (tramas NOD/ACT del puente IoT, Fase 6) y un plazo hasta
  * el siguiente latido SYS. Es el unico dueno del estado: toda la
@@ -149,7 +148,7 @@ static void recolectar_metricas(puente_t *p) {
     puente_poner_metricas(p, &m, propio, ahora_ms());
 }
 
-/* Hora del navegador (decision de Mateo): la Pi Zero W no tiene RTC y con
+/* Hora del navegador: la Pi Zero W no tiene RTC y con
  * el bring-up por punto de acceso no hay NTP. Solo si el reloj
  * marca antes de 2026-01-01 y la hora recibida es posterior (CAP_SYS_TIME). */
 static void ajustar_hora(bool hay, time_t hora) {

@@ -5,7 +5,7 @@
 ## 1. Identificar las placas antes de energizar
 
 - STM32: comprobar referencia **NUCLEO-L432KC** o **NUCLEO-L412KB** impresa en la tarjeta y elegir exclusivamente su target. Estas instrucciones suponen Nucleo-32 con ST-LINK, no el MCU desnudo.
-- Raspberry Pi Zero W Rev 1.1: ARMv6 de 32 bits hard-float, un núcleo a 1 GHz, 512 MB, Raspberry Pi OS de 32 bits, Wi-Fi de 2,4 GHz, sin Ethernet y sin RTC. En el banco de Andrew: Raspberry Pi OS 13 de 32 bits, kernel `6.18.50+rpt-rpi-v6` y GCC 14.2.0 ([evidencia](../tests/evidencias/zero-w-armv6.md)). Comprobar con `uname -m` (`armv6l`) y `cat /etc/os-release`.
+- Raspberry Pi Zero W Rev 1.1: ARMv6 de 32 bits hard-float, un núcleo a 1 GHz, 512 MB, Raspberry Pi OS de 32 bits, Wi-Fi de 2,4 GHz, sin Ethernet y sin RTC. En el banco: Raspberry Pi OS 13 de 32 bits, kernel `6.18.50+rpt-rpi-v6` y GCC 14.2.0 ([evidencia](../tests/evidencias/zero-w-armv6.md)). Comprobar con `uname -m` (`armv6l`) y `cat /etc/os-release`.
 - DHT11 a 3,3 V solo si la revisión lo admite, DATA PB5/D11 con pull-up a 3,3 V y GND común. Confirmar el pinout y la tensión del módulo; no conectar DATA a 5 V directamente.
 - Cablear con fuentes desconectadas, alimentación independiente y GND común, sin unir 3V3 ni 5V entre placas. UART TTL de 3,3 V, **no** RS-232. Cableado: pin físico 8 (GPIO14/TXD0) → PA10/D0, pin físico 10 (GPIO15/RXD0) ← PA9/D1 y pin físico 6 (GND) → GND, según [hardware/README.md](../hardware/README.md).
 
@@ -36,7 +36,7 @@ Configurar el PL011 en GPIO14/15 como en [linux/README.md §2 y §6](../linux/RE
 
 ## 4. Ensayos por etapas
 
-| Paso | Qué hace Andrew | Qué observar / guardar |
+| Paso | Qué se hace | Qué observar / guardar |
 |---|---|---|
 | PI-02 parcial | Programar target normal y alimentar STM32 con sensor; conectar UART al adaptador TTL 3,3 V separado de la consola de depuración | Cada 3 s `ENV,...,0` con lecturas plausibles; comparar contra termohigrómetro. `STA` al arranque y cada 10 s. |
 | PI-03 | Programar target sintético y conectar la UART PL011 ya verificada de la Raspberry Pi Zero W | 600 muestras ENV consecutivas a 1 Hz sin errores ni saltos, medir baudrate ±2 % con analizador. No almacenar mediciones ficticias en el servicio real. |
@@ -50,6 +50,6 @@ Configurar el PL011 en GPIO14/15 como en [linux/README.md §2 y §6](../linux/RE
 
 ## 5. Criterio de entrega de esta etapa
 
-El monitor se considera candidato a integración tras compilar ambos targets, registrar la placa real utilizada, verificar sensor, UART, latidos, LED, botón y watchdog bajo supervisión física. Las alarmas ambientales configurables, persistencia del historial, interfaz HTTP y reset persistente corresponden a `envmond`, no al firmware ni al probe de laboratorio. Los estados de la [matriz](matriz-verificacion.md) siguen pendientes hasta contar con verificación independiente.
+El monitor se considera candidato a integración tras compilar ambos targets, registrar la placa real utilizada, verificar sensor, UART, latidos, LED, botón y watchdog bajo supervisión física. Las alarmas ambientales configurables, persistencia del historial, interfaz HTTP y reset persistente corresponden a `envmond`, no al firmware ni al probe de laboratorio.
 
 Anotar resultados y enlazar evidencias en [tests/registro.md](../tests/registro.md). Si algo falla, guardar la salida de la prueba antes de cambiar firmware o cableado.

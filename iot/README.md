@@ -204,7 +204,7 @@ Las direcciones de `--gabinete` y `--ventilador` tienen que ser las que usa el s
 
 ## 7. Tramas NOD y ACT (propuesta para el protocolo v0.4)
 
-Usan el mismo formato y checksum que `docs/protocolo-uart.md`. Esta es la **propuesta**; entra al protocolo solo con el acuerdo de Andrew y Mateo.
+Usan el mismo formato y checksum que `docs/protocolo-uart.md`. Esta es la **propuesta**; entra al protocolo solo con el acuerdo de Samuel Gómez y Juan Fernando M.
 
 ```
 $NOD,<nodo>,<seq>,<temp>,<hr>,<estado>*CS     p. ej. $NOD,02,00000042,+02450,05310,0*CS

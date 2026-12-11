@@ -215,5 +215,5 @@ decodificador (`src/env_dht11.c`) no dependen de HAL.
 La compilación y pruebas unitarias no verifican el funcionamiento eléctrico:
 queda pendiente programar y ejecutar en ambas NUCLEO, comprobar DHT11,
 cableado con la Raspberry Pi Zero W, formas de onda, reset real, precisión y prueba continua.
-Los resultados formales se registran en la matriz del proyecto después de
+Los resultados formales se registran en `tests/registro.md` después de
 ejecutar las pruebas físicas; no se declaran PASS anticipadamente.

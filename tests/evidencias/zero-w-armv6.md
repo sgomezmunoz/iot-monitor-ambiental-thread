@@ -59,7 +59,7 @@ Los archivos completos de banco se preservan en el almacenamiento local de evide
 | `variacion-dht11.tar.gz` | `d644e35769b8967e4aaffc64aa989fe3b574703cca47d3c061a6e25f962b5229` |
 | `dht11-intervenciones-frias.tar.gz` | `4fce09144cfb140cb1bfe38b895fcb55d57d601ebc0bd70f373864f9fad4e029` |
 
-Quedan fuera del alcance de estas mediciones la exactitud con instrumento patrón, la recuperación en caliente con uptime continuo, el corte eléctrico durante el reset, la corrida de 24 h y la puesta en servicio de la Fase C con hardware. Estos ensayos son de desarrollo. [Matriz formal](../../docs/matriz-verificacion.md)
+Quedan fuera del alcance de estas mediciones la exactitud con instrumento patrón, la recuperación en caliente con uptime continuo, el corte eléctrico durante el reset, la corrida de 24 h y la puesta en servicio de la Fase C con hardware. Estos ensayos son de desarrollo.
 
 ## Regresión de la rama integrada
 
@@ -70,7 +70,7 @@ Código `c8da002` sobre `241a600`. Las pruebas Linux usaron Raspberry Pi Zero W 
 | `make -C tests check CC=gcc` | 4 ejecutables aprobados (protocolo, control, DHT11 y compatibilidad DHT11 → parser). |
 | `make -C linux clean all check CC=gcc` | Compilación correcta de la Fase C. `envmond` ELF32 ARM EABI5, ARMv6, hard-float. 7 pruebas PTY aprobadas. |
 | `make -C linux tests/test_metrics test_servicio CC=gcc` y ejecución de `linux/tests/test_metrics` | 14/14 servicio, incluida la regresión del plazo del reset. 2/2 métricas, con fixture y lectura de `/proc`. CMocka se usó desde una extracción privada. |
-| `make -C linux integracion CC=gcc` | **83/83** comprobaciones con STM32 simulado, incluidos los casos HTTP y JSON de Mateo. |
+| `make -C linux integracion CC=gcc` | **83/83** comprobaciones con STM32 simulado, incluidos los casos HTTP y JSON. |
 | `pio run -d firmware -e nucleo_l432kc` | Compilación aprobada, 12.224 B de flash y 580 B de RAM estática. El `firmware.bin` tiene el mismo SHA-256 que el grabado para el banco DHT11. |
 
 El daemon integrado se probó en UART virtual. La evidencia física de arriba corresponde a la Fase B. [Extracto de regresión](zero-w-armv6-regresion.txt)

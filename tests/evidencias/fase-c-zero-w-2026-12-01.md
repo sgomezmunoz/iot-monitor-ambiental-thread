@@ -47,4 +47,4 @@ Los archivos originales se conservan en el banco local. Las huellas identifican 
 | CSV aislado | `d9012a0e190f3100e3817fa8980bb16da958ab9ec8eaeae3467429568f4dfc74` |
 | `arranque-final.log` | `09af071b90d136edb25c52c96554f99bfaafc2e5a27e6c915d129c503e225138` |
 
-Siguen abiertos el primer acceso con dirección fija (RF-46), la comparación del DHT11 con instrumento de referencia y las verificaciones cruzadas consignadas en la [matriz](../../docs/matriz-verificacion.md).
+Siguen abiertos el primer acceso con dirección fija (RF-46), la comparación del DHT11 con instrumento de referencia y las verificaciones cruzadas.

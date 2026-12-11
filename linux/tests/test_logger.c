@@ -2,7 +2,6 @@
  * Pruebas de desarrollo del modulo logger de envmond:
  *   PU-09 agregacion por intervalo (RF-21),
  *   PU-11 rotacion diaria y retencion con reloj simulado (RF-22).
- * La verificacion formal la hace otro integrante (docs/matriz-verificacion.md).
  */
 #define _GNU_SOURCE
 
@@ -275,7 +274,7 @@ static void pu09_hora_no_valida_y_reloj_hacia_atras(void **state) {
     assert_string_equal(l, "120,0,1,20.00,20.00,20.00,40.00,40.00,40.00");
 
     /* NTP adelanta el reloj: el archivo de 1970 se conserva (decision de
-     * Mateo: las filas sin hora valida no se borran por retencion). */
+     * diseno: las filas sin hora valida no se borran por retencion). */
     logger_muestra(&lg, T0 + 30, &e);
     assert_true(existe("1970-01-01.csv"));
     assert_int_equal(logger_retener(&lg, T0 + 30), 0);

@@ -5,7 +5,6 @@
  * Un proceso hijo ejecuta el reset y "se corta" (_exit) justo antes de la
  * operacion de archivo numero N; el padre simula el siguiente arranque. Se
  * prueba N = 1, 2, ... hasta que el reset termina sin corte.
- * La verificacion formal la hace otro integrante (docs/matriz-verificacion.md).
  */
 #define _GNU_SOURCE
 

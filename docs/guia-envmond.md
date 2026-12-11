@@ -50,7 +50,7 @@ int errores = config_desde_formulario(&form, &cfg, m);
 
 El error de "mín ≥ máx" (`ORDEN`) y el de rango demasiado estrecho (`ESTRECHO`) se marcan en el campo **máximo**.
 
-**Rango mínimo (decisión de validación de Mateo).** Se exige `máx − mín ≥ 2 × histéresis` de RF-24 (1,0 °C y 4 puntos de HR). Con un rango menor, la banda de desactivación `[mín + h ; máx − h]` queda vacía y la alarma no se apagaría nunca. Ejemplo: con 20,0–20,5 °C haría falta una lectura ≥ 20,5 y ≤ 20,0 a la vez. No es una cifra de conservación; se deriva de la histéresis. Por qué se rechazan `=` y saltos de línea: el archivo es `clave=valor` por línea; un nombre con `\n` permitiría inyectar otra clave. `<>&"'` se rechazan para no tener que escapar el nombre en HTML.
+**Rango mínimo (decisión de validación).** Se exige `máx − mín ≥ 2 × histéresis` de RF-24 (1,0 °C y 4 puntos de HR). Con un rango menor, la banda de desactivación `[mín + h ; máx − h]` queda vacía y la alarma no se apagaría nunca. Ejemplo: con 20,0–20,5 °C haría falta una lectura ≥ 20,5 y ≤ 20,0 a la vez. No es una cifra de conservación; se deriva de la histéresis. Por qué se rechazan `=` y saltos de línea: el archivo es `clave=valor` por línea; un nombre con `\n` permitiría inyectar otra clave. `<>&"'` se rechazan para no tener que escapar el nombre en HTML.
 
 **Carga estricta.** `config_cargar` devuelve `OK`, `NO_EXISTE` (modo bring-up), `INVALIDA` o `ERROR_IO`. Es inválido un archivo que no termina en `\n`, al que le falta una clave, con una clave repetida o desconocida, o con un valor fuera de rango. Con `INVALIDA` el equipo entra en bring-up, **no borra el archivo** y deja el motivo en el log (decisión de Mateo: se conserva la evidencia).
 
@@ -71,7 +71,7 @@ else { racha = 0; if (activa && v >= min + h && v <= max - h) activa = false; }
 
 - **Resolución del DHT11:** el DHT11 entrega grados y porcentajes **enteros**. Con máximo 22 °C, una lectura de 22 °C está en rango pero no supera la histéresis (22 > 21,5), así que la alarma sigue; con 21 °C se apaga. En la práctica los 0,5 °C se comportan como **un escalón entero de 1 °C**, y los 2 puntos de HR como 2 escalones de 1 %. Lo prueba `pu13_resolucion_dht11_escalon_entero`.
 - **"Sin datos" (RF-25):** la medición es válida solo si la última `ENV` fue válida **y** llegó hace ≤ `ALARM_FRESCURA_MS` (5000 ms). Una `ENV` inválida da "sin datos" de inmediato. Durante "sin datos" la alarma **conserva** su estado: no se apaga por falta de información.
-- **Consecuencia que hay que conocer:** con `ENV` cada 3 s, **una sola trama perdida** deja 6 s sin dato válido y la web muestra "sin datos" entre los 5 y los 6 s. Es lo que pide RF-25 tal como está en `main`; Mateo lo propondrá a Andrew (subir el umbral a ~7 s). Lo documenta la prueba `rf25_una_trama_perdida_da_sin_datos_momentaneo`.
+- **Consecuencia que hay que conocer:** con `ENV` cada 3 s, **una sola trama perdida** deja 6 s sin dato válido y la web muestra "sin datos" entre los 5 y los 6 s. Es lo que pide RF-25 tal como está en `main`; queda propuesto subir el umbral a ~7 s. Lo documenta la prueba `rf25_una_trama_perdida_da_sin_datos_momentaneo`.
 - **Cambio de umbrales** (página de ajustes): las rachas y alarmas se reinician y se evalúan de nuevo con los umbrales nuevos.
 
 ### 2.3 `logger`
@@ -90,7 +90,7 @@ inicio_utc,hora_ok,n_validas,temp_prom,temp_min,temp_max,hr_prom,hr_min,hr_max
 
 - **Rotación diaria (RF-22, PU-11):** el nombre del archivo es la fecha **local** del inicio del intervalo (`AAAA-MM-DD.csv`); al cambiar el día se escribe en otro archivo, sin renombrar nada.
 - **Retención:** al arrancar y cada vez que cambia el día local se borran los CSV anteriores a los últimos N días (el día actual cuenta como uno). Con 7 quedan hoy y los 6 anteriores. No toca otros archivos ni fechas futuras.
-- **Hora no válida:** si el reloj marca antes del 2026-01-01 (la Pi Zero W no tiene reloj de tiempo real), la fila lleva `hora_ok = 0` y va a un archivo con esa fecha, por ejemplo `1970-01-01.csv`. **La retención no borra los archivos con fecha anterior a 2026-01-01** (decisión de Mateo): se conservan como evidencia y los elimina el factory reset. Si el reloj retrocede, se cierra el intervalo en curso y se abre uno nuevo.
+- **Hora no válida:** si el reloj marca antes del 2026-01-01 (la Pi Zero W no tiene reloj de tiempo real), la fila lleva `hora_ok = 0` y va a un archivo con esa fecha, por ejemplo `1970-01-01.csv`. **La retención no borra los archivos con fecha anterior a 2026-01-01**: se conservan como evidencia y los elimina el factory reset. Si el reloj retrocede, se cierra el intervalo en curso y se abre uno nuevo.
 - **Escrituras (RNF-08):** una sola `write` + `fsync` por intervalo, es decir, como máximo una por minuto. Ante un corte se pierde como máximo el intervalo en curso; si quedó una fila a medias, la siguiente empieza en una línea nueva.
 
 ## 3. Flujo de una medición, de la UART a la web
@@ -131,13 +131,13 @@ reset_completar(dir_config, dir_datos, ops);       /* historial -> config -> mar
 ```
 
 1. `reset_marcar` crea `/etc/envmon/reset.pending` y sincroniza el archivo y el directorio. Si algo falla, lo retira y **no** se envía `ACK`; el STM32 reintenta y, tras 5 intentos, avisa con los LED (RF-54).
-2. Con el marcador durable se envían `ACK,RST` y `SYS,3`. `SYS,3` se mantiene **2 s** (decisión de Mateo) para que se vea el LED a 5 Hz; después llega `SYS,0`.
+2. Con el marcador durable se envían `ACK,RST` y `SYS,3`. `SYS,3` se mantiene **2 s** para que se vea el LED a 5 Hz; después llega `SYS,0`.
 3. `reset_completar` borra los archivos de `/var/lib/envmon/` (no el directorio, que crea systemd), sincroniza, borra `config` y `config.tmp`, sincroniza, retira el marcador y sincroniza. Si un paso falla, el marcador sigue y se reintenta cada segundo.
 4. **Al arrancar**, `servicio_init` mira primero si existe el marcador y, si existe, completa el borrado **antes** de cargar la configuración o servir la web.
 
 - **Corte antes** de que el marcador sea durable: no hubo `ACK` y se conserva todo.
 - **Corte después:** el siguiente arranque ve el marcador y termina. Cada paso es idempotente (borrar lo que ya no está no es error), así que repetirlo desde el principio es seguro.
-- **`BTN` repetido** (el `ACK` se perdió): vuelve a marcar, responde `ACK` y completa; no causa daño (decisión de Mateo).
+- **`BTN` repetido** (el `ACK` se perdió): vuelve a marcar, responde `ACK` y completa; no causa daño.
 - **Orden:** primero el historial y después `config`. Con cualquier corte, nunca queda "configuración borrada con historial viejo".
 
 **Cómo se prueba (PU-12):** las cuatro operaciones (`crear`, `sincronizar`, `sincronizar_dir`, `borrar`) son inyectables. Un proceso hijo ejecuta marcar → `ACK` → completar y hace `_exit` **antes de la operación número N**; el padre simula el arranque siguiente. Se prueba N = 1 … 13, o sea, un corte antes de cada operación. En todos los casos el resultado es "todo intacto" o "bring-up limpio", y si hubo `ACK` siempre es bring-up limpio. Como en PU-07, la durabilidad física en la microSD queda para PF-03.
@@ -160,7 +160,7 @@ reset_completar(dir_config, dir_datos, ops);       /* historial -> config -> mar
 
 | Decisión | Alternativa descartada | Motivo |
 |---|---|---|
-| **Un hilo de servicio + hilos HTTP de CivetWeb con mutex** (decisión de Mateo) | Servidor HTTP propio dentro de `poll`; Mongoose | CivetWeb (MIT) crea sus propios hilos y no se integra en un `poll` ajeno. El hilo del lazo es el único dueño de UART, alarma, historial y reset; los manejadores HTTP solo copian una instantánea o dejan una petición de configuración bajo un mutex corto, con `num_threads` mínimo. El servidor propio agregaba código HTTP a probar y defender, y Mongoose (GPLv2/comercial) plantea dudas de licencia con GPL-3.0 |
+| **Un hilo de servicio + hilos HTTP de CivetWeb con mutex** | Servidor HTTP propio dentro de `poll`; Mongoose | CivetWeb (MIT) crea sus propios hilos y no se integra en un `poll` ajeno. El hilo del lazo es el único dueño de UART, alarma, historial y reset; los manejadores HTTP solo copian una instantánea o dejan una petición de configuración bajo un mutex corto, con `num_threads` mínimo. El servidor propio agregaba código HTTP a probar y defender, y Mongoose (GPLv2/comercial) plantea dudas de licencia con GPL-3.0 |
 | Núcleo `servicio` sin E/S, con `tx` y relojes inyectados | Lógica dentro de `main` | Las transiciones (bring-up → normal → reset → bring-up) se prueban en milisegundos |
 | `signalfd` + señales bloqueadas | Manejador de señal con variable global | La señal llega como un descriptor más del `poll`; bloquearla antes de crear hilos evita que la reciba un hilo HTTP |
 | Reabrir la UART cada 5 s si falla | Terminar el proceso | Un cable flojo no debe tumbar la web; systemd sigue cubriendo las caídas reales |
@@ -177,7 +177,7 @@ En el manual `systemd.exec(5)` de systemd 257 (el instalado en el equipo de desa
   - `envmond.tmpfiles` (`d /etc/envmon 0750 envmon envmon -`) pone el dueño; `tmpfiles.d(5)` dice que `d` ajusta modo y dueño;
   - `ReadWritePaths=/etc/envmon /var/lib/envmon` lo deja explícito.
 - `systemd-analyze verify` sobre la unidad no reporta directivas desconocidas.
-- **En la Raspberry Pi Zero W** (en el equipo de desarrollo no había `sudo`): Andrew instaló la unidad de sistema de la Fase B con rutas de banco; arrancó sola tras reiniciar la Pi, se comprobó `ProtectSystem=strict` con escritura en esas rutas y, tras `SIGKILL`, reabrió PL011 en 2.792 ms y conservó el histórico ([tests/evidencias/zero-w-armv6.md](../tests/evidencias/zero-w-armv6.md)). **Pendiente:** instalar la Fase C con las rutas definitivas (`/etc/envmon`, `/var/lib/envmon`) y la verificación formal de PI-07.
+- **En la Raspberry Pi Zero W** (en el equipo de desarrollo no había `sudo`): se instaló la unidad de sistema de la Fase B con rutas de banco; arrancó sola tras reiniciar la Pi, se comprobó `ProtectSystem=strict` con escritura en esas rutas y, tras `SIGKILL`, reabrió PL011 en 2.792 ms y conservó el histórico ([tests/evidencias/zero-w-armv6.md](../tests/evidencias/zero-w-armv6.md)). **Pendiente:** instalar la Fase C con las rutas definitivas (`/etc/envmon`, `/var/lib/envmon`) y la verificación formal de PI-07.
 
 ### 6.3 UART en la Raspberry Pi Zero W
 
@@ -188,7 +188,7 @@ En el manual `systemd.exec(5)` de systemd 257 (el instalado en el equipo de desa
 3. Reiniciar y comprobar que `ls -l /dev/serial0` apunta a `ttyAMA0`, que `/proc/cmdline` no tiene `console=serial0` y que no hay un `serial-getty@ttyAMA0` activo.
 4. El dispositivo pertenece al grupo `dialout`, el mismo de la unidad (`SupplementaryGroups=dialout`).
 
-Así quedó el banco de Andrew en la Zero W: `/dev/serial0 → /dev/ttyAMA0`, GPIO14/15 en `TXD0`/`RXD0`, 115200 8N1 y `root:dialout` `0660` ([linux/README.md §6](../linux/README.md#6-servicio-envmond-compilación-pruebas-e-instalación)).
+Así quedó el banco en la Zero W: `/dev/serial0 → /dev/ttyAMA0`, GPIO14/15 en `TXD0`/`RXD0`, 115200 8N1 y `root:dialout` `0660` ([linux/README.md §6](../linux/README.md#6-servicio-envmond-compilación-pruebas-e-instalación)).
 
 El diseño de la Fase B no cambia con la placa: systemd, usuario `envmon`, `ProtectSystem=strict` y CivetWeb con hilos. Se compila de forma nativa en la Pi con `gcc` (`make -C linux all CC=gcc`); el resultado es un ELF32 ARM EABI5, ARMv6, hard-float.
 
@@ -201,7 +201,7 @@ El diseño de la Fase B no cambia con la placa: systemd, usuario `envmon`, `Prot
 - **Por qué CivetWeb:** licencia MIT (compatible con la GPL-3.0 del repositorio), en C, embebible y compilable sin SSL, CGI, Lua, WebSocket ni subida de archivos (`-DNO_SSL -DNO_CGI -DNO_FILES_UPLOAD`). Las alternativas descartadas están en §6.1 y en `arquitectura.md` D4.
 - **Vendorizado:** `linux/third_party/civetweb/` es una copia **sin modificar** de `civetweb.h`, `civetweb.c`, las 5 `.inl` que se incluyen con esas opciones (comprobado con `cc -H`) y `LICENSE.md`. `VERSION` registra la URL, el commit, la fecha y los SHA-256 del tarball y de cada archivo (`sha256sum -c VERSION.sha256`). Vendorizar evita depender de un paquete de la distribución con otra versión u otras opciones.
 - **Por qué el commit `3309a6ca` y no la release v1.16 (2023):** después de v1.16 se corrigieron dos desbordamientos de enteros, dos desbordamientos de *heap* en la redirección de URI de directorios y el análisis de formularios urlencoded. Todas esas correcciones son ancestros de `3309a6ca`.
-- **Por qué no `588860e3`, el último commit de `master`:** es justo el que deja de aceptar `chunked` junto con `Content-Length`, pero no compila y su propio CI falla. Decisión de Mateo: usar su padre `3309a6ca` y cubrir ese punto en `envmond`, rechazando cualquier `Transfer-Encoding` (§7.3). Cuando CivetWeb publique la corrección, se actualiza el directorio.
+- **Por qué no `588860e3`, el último commit de `master`:** es justo el que deja de aceptar `chunked` junto con `Content-Length`, pero no compila y su propio CI falla. Decisión: usar su padre `3309a6ca` y cubrir ese punto en `envmond`, rechazando cualquier `Transfer-Encoding` (§7.3). Cuando CivetWeb publique la corrección, se actualiza el directorio.
 
 ### 7.2 El puente entre el lazo y los hilos HTTP
 
@@ -211,7 +211,7 @@ CivetWeb crea un hilo de escucha y `num_threads = 2` trabajadores. El lazo `poll
 2. **Buzón de pedidos:** un `POST` válido deja la configuración nueva en un buzón de una posición, con un número de turno, y escribe en un `eventfd` que está en el `poll` del lazo. El lazo despierta, comprueba que el modo sigue siendo el pedido, ajusta la hora si corresponde, aplica la configuración (guardado atómico de la Fase A) y responde el turno. El manejador espera con una variable de condición sobre `CLOCK_MONOTONIC` y un plazo de 2 s; si vence, responde 503.
 3. **El hash se calcula en el hilo HTTP, fuera del mutex:** `crypt` SHA-512 es lento a propósito (5000 rondas por defecto) y no debe frenar el lazo ni el `SYS` de 1 s. Por eso `config` pasó a `crypt_r` (`crypt` devuelve un búfer estático que dos hilos podrían pisar; lo prueba `pu15_verificacion_concurrente`).
 4. **Métricas:** `metrics.c` guarda estado estático, así que solo lo llama el lazo. `/api/diagnostico` pide métricas nuevas por el mismo `eventfd` cuando las que hay tienen más de 2 s.
-5. **Modo comprobado dos veces (defensa en profundidad, decisión de Mateo):** el manejador responde 409 si el modo no es el del endpoint antes de leer el cuerpo, y el lazo vuelve a comprobar el modo al aplicar (`modo_requerido`). Así, si dos navegadores envían el bring-up a la vez, el segundo recibe 409, y un factory reset ocurrido mientras se procesaba un ajuste no aplica ese ajuste sobre un equipo que volvió al bring-up. Por eso, en la mutación «permitir `POST /api/bringup` en modo normal», quitar solo la comprobación de `http.c` no cambia ningún resultado (el lazo sigue respondiendo 409): el mutante solo se detecta al quitar **las dos**, y entonces fallan 3 comprobaciones de integración.
+5. **Modo comprobado dos veces (defensa en profundidad):** el manejador responde 409 si el modo no es el del endpoint antes de leer el cuerpo, y el lazo vuelve a comprobar el modo al aplicar (`modo_requerido`). Así, si dos navegadores envían el bring-up a la vez, el segundo recibe 409, y un factory reset ocurrido mientras se procesaba un ajuste no aplica ese ajuste sobre un equipo que volvió al bring-up. Por eso, en la mutación «permitir `POST /api/bringup` en modo normal», quitar solo la comprobación de `http.c` no cambia ningún resultado (el lazo sigue respondiendo 409): el mutante solo se detecta al quitar **las dos**, y entonces fallan 3 comprobaciones de integración.
 
 ### 7.3 Seguridad del formulario
 
@@ -231,7 +231,7 @@ No hay sesión ni cookies: `POST /api/ajustes` lleva la contraseña en cada env�
 
 ### 7.4 Hora del navegador
 
-La Raspberry Pi Zero W no tiene RTC: tras un corte, el reloj arranca en la fecha de la imagen hasta que haya NTP, y en el bring-up puede no haber Internet. Por eso las páginas envían `hora_navegador` (segundos desde la época) en cada POST. `envmond` solo ajusta el reloj si **el reloj del sistema marca antes de 2026-01-01** (`LOGGER_HORA_MINIMA`) **y la hora recibida es posterior**; en cualquier otro caso la ignora. Así un navegador con la hora mal puesta no puede retrasar un reloj que ya es bueno. Lo hace el hilo del lazo con `clock_settime`, y para eso la unidad tiene `CAP_SYS_TIME`: es, junto con `CAP_NET_BIND_SERVICE` (puerto 80), una de las dos únicas capacidades del servicio (decisión de Mateo). Las filas registradas antes del ajuste quedan con `hora_ok = 0` (Fase A).
+La Raspberry Pi Zero W no tiene RTC: tras un corte, el reloj arranca en la fecha de la imagen hasta que haya NTP, y en el bring-up puede no haber Internet. Por eso las páginas envían `hora_navegador` (segundos desde la época) en cada POST. `envmond` solo ajusta el reloj si **el reloj del sistema marca antes de 2026-01-01** (`LOGGER_HORA_MINIMA`) **y la hora recibida es posterior**; en cualquier otro caso la ignora. Así un navegador con la hora mal puesta no puede retrasar un reloj que ya es bueno. Lo hace el hilo del lazo con `clock_settime`, y para eso la unidad tiene `CAP_SYS_TIME`: es, junto con `CAP_NET_BIND_SERVICE` (puerto 80), una de las dos únicas capacidades del servicio. Las filas registradas antes del ajuste quedan con `hora_ok = 0` (Fase A).
 
 ### 7.5 Análisis de RF-46 con la Raspberry Pi Zero W
 
@@ -244,7 +244,7 @@ RF-46 pide una dirección de bring-up fija y conocida de antemano, y PB-06 la pr
 | c) DHCP del router + mDNS (`envmon.local`) | Sin red propia | Para unirse al Wi-Fi del router el equipo ya necesita el SSID y la contraseña, que es justo lo que no tiene en el bring-up; descarta RF-46 |
 | d) Ethernet directa | — | No hay puerto Ethernet sin un adaptador USB |
 
-**Recomendación (pendiente de decidir con Andrew en PI-01 y probar en PB-06):** a) punto de acceso propio en bring-up. Es la única que cumple PB-06 en Windows y Linux sin configurar nada. Abre una pregunta que el formulario actual no cubre: **cómo pasa el equipo a la red del gabinete después del bring-up** (mantener el AP siempre, o agregar SSID y contraseña de Wi-Fi a la configuración, lo que cambiaría RF-41 e `interfaces.md` §3). `envmond` no depende de esa decisión: escucha en todas las interfaces.
+**Recomendación (pendiente de decidir en PI-01 y probar en PB-06):** a) punto de acceso propio en bring-up. Es la única que cumple PB-06 en Windows y Linux sin configurar nada. Abre una pregunta que el formulario actual no cubre: **cómo pasa el equipo a la red del gabinete después del bring-up** (mantener el AP siempre, o agregar SSID y contraseña de Wi-Fi a la configuración, lo que cambiaría RF-41 e `interfaces.md` §3). `envmond` no depende de esa decisión: escucha en todas las interfaces.
 
 ### 7.6 Vistas web y por qué la CSP exige archivos separados
 
@@ -310,13 +310,12 @@ Las comprobaciones del caso F de la integración vigilan estas reglas:
 
 ## 9. Pendientes y limitaciones conocidas
 
-- **"Sin datos" momentáneo** con una trama perdida (§2.2): pendiente de acordar con Andrew un umbral de ~7 s.
-- La **verificación formal** de PU-07, PU-09, PU-11, PU-13, PU-14 y PU-15 corresponde a Juan Fernando (la de PU-07, PU-09, PU-13 y PU-14 se le reasignó el 2026-11-27 por disponibilidad de Andrew). Las pruebas de esta fase son de desarrollo.
+- **"Sin datos" momentáneo** con una trama perdida (§2.2): pendiente de acordar un umbral de ~7 s.
 - Los archivos sin hora válida no tienen retención: si el equipo funciona mucho tiempo sin NTP ni hora del navegador, crecen sin límite (unos 86 kB por día con intervalo de 60 s).
 - Falta confirmar en Raspberry Pi OS que `libcrypt` admite `$6$`.
 - **Fase B:** la UART por defecto es `/dev/serial0` (Pi Zero W); se cambia con `--uart` o con `systemctl edit envmond` (`Environment=ENVMOND_UART=…`). Requiere la configuración de §6.3.
 - **Cambio de SBC:** la placa final es la Raspberry Pi Zero W (decisión del equipo, 2026-11-30); `arquitectura.md`, `hardware/` y `linux/README.md` ya la describen.
-- **Fase B:** la instalación con systemd, los permisos bajo `ProtectSystem=strict` y el reinicio tras `kill -9` (PI-07) no se ejecutaron en este equipo por falta de `sudo`; Andrew probó la unidad de la Fase B en la Raspberry Pi Zero W con rutas de banco (§6.2) y la verificación formal queda para la sesión de banco.
+- **Fase B:** la instalación con systemd, los permisos bajo `ProtectSystem=strict` y el reinicio tras `kill -9` (PI-07) no se ejecutaron en este equipo por falta de `sudo`; se probó la unidad de la Fase B en la Raspberry Pi Zero W con rutas de banco (§6.2) y la verificación formal queda para la sesión de banco.
 - La verificación formal de PU-12 corresponde a Juan Fernando; la integración en host (`make integracion`) es una prueba de desarrollo y no reemplaza PI-03, PI-04, PF-02 ni PF-03 sobre hardware.
 - **Fase C, limitaciones conocidas:**
   - **Sin TLS:** la contraseña de ajustes viaja en claro por la red local.
@@ -327,6 +326,6 @@ Las comprobaciones del caso F de la integración vigilan estas reglas:
   - **CivetWeb en un commit de desarrollo**, no en una release; hay que actualizarlo cuando se publique la corrección de `chunked` + `Content-Length`.
   - **Hora del navegador:** solo corrige un reloj anterior a 2026-01-01; un reloj adelantado o atrasado pero posterior a esa fecha no se corrige sin NTP.
   - **RF-61:** `proceso` vale `"desconocido"` para los sockets de otros usuarios (`interfaces.md` §2bis).
-  - **Vistas web probadas solo en host:** Chrome headless de escritorio; falta el celular sin internet (PS-10) y la verificación de Andrew en la Raspberry (PI-08, PI-10, PI-15).
+  - **Vistas web probadas solo en host:** Chrome headless de escritorio; falta el celular sin internet (PS-10) y la verificación en la Raspberry (PI-08, PI-10, PI-15).
   - **RF-46:** falta decidir el acceso al bring-up (§7.5) y cómo se une el equipo a la red después.
   - Las pruebas de la web en host (`make integracion`, casos F y G) son de desarrollo; PI-14, PB-02, PB-03 y PB-06 se verifican formalmente en la placa.

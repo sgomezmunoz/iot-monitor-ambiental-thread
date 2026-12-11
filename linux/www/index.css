@@ -780,7 +780,7 @@ table.data-table td {
   }
 }
 
-/* ---------- Agregado en la adaptación (Mateo) ---------- */
+/* ---------- Agregado en la adaptación ---------- */
 
 /* El atributo hidden debe ganar a los display de las clases del diseño. */
 [hidden] { display: none !important; }

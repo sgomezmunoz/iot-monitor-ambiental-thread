@@ -33,7 +33,7 @@
 #define CONFIG_TEMP_MAX_CENTI 6000
 #define CONFIG_HR_MIN_CENTI   500
 #define CONFIG_HR_MAX_CENTI   9500
-/* Decision de Mateo (2026-11-27): max - min >= 2 x histeresis de RF-24, para
+/* Decision de diseno (2026-11-27): max - min >= 2 x histeresis de RF-24, para
  * que exista la banda [min + h, max - h] donde la alarma se desactiva. */
 #define CONFIG_ANCHO_MIN_TEMP_CENTI (2 * ALARM_HISTERESIS_TEMP_CENTI)  /* 1,0 °C */
 #define CONFIG_ANCHO_MIN_HR_CENTI   (2 * ALARM_HISTERESIS_HR_CENTI)    /* 4 puntos */

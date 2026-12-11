@@ -1,7 +1,6 @@
 /*
  * Pruebas de desarrollo del parser UART de envmond (PU-04, PU-05, PU-06).
  * Vectores: docs/protocolo-uart.md v0.2 (los mismos de tests/test_protocol.c).
- * La verificacion formal la hace otro integrante (docs/matriz-verificacion.md).
  */
 #include <stdarg.h>
 #include <stddef.h>

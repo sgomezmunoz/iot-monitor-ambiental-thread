@@ -45,18 +45,18 @@ flowchart LR
 
 **Regla de reparto.** Lo que depende del tiempo real o del hardware vive en el STM32 y sigue funcionando sin Linux (RF-06). Lo que necesita almacenamiento, red o interfaz gráfica vive en Linux. El STM32 no guarda configuración: toda la configuración está en Linux, así el factory reset solo tiene que borrar archivos en un lugar.
 
-| Bloque | Dueño | Requerimientos |
-|---|---|---|
-| Adquisición y validación | Andrew | RF-01 a RF-05 |
-| UART en STM32 y enlace físico | Andrew | RF-10, RF-11 |
-| UART en Linux, parser, secuencia y latido `SYS` | Mateo | RF-10 a RF-13 |
-| LED, botón, watchdog, instrumentación del STM32 | Andrew | RF-05, RF-07, RF-31, RF-50, RF-51, RF-54 |
-| Servicio Linux, historial, configuración, HTTP/API y supervisión | Mateo | RF-20 a RF-25, RF-40 a RF-44 |
-| Páginas de bring-up y ajustes | Mateo | RF-32, RF-41, RF-42 |
-| Dashboard, historial y página de diagnóstico | Juan Fernando | RF-30, RF-60 a RF-64 |
-| Pulsador físico, solicitud de reset y LED | Andrew | RF-31, RF-50, RF-51, RF-54 |
-| Alarmas y recuperación del factory reset en Linux | Mateo | RF-23, RF-24, RF-52, RF-53 |
-| Métricas del sistema y página de diagnóstico | Juan Fernando | RF-60 a RF-64 |
+| Bloque | Requerimientos |
+|---|---|
+| Adquisición y validación | RF-01 a RF-05 |
+| UART en STM32 y enlace físico | RF-10, RF-11 |
+| UART en Linux, parser, secuencia y latido `SYS` | RF-10 a RF-13 |
+| LED, botón, watchdog, instrumentación del STM32 | RF-05, RF-07, RF-31, RF-50, RF-51, RF-54 |
+| Servicio Linux, historial, configuración, HTTP/API y supervisión | RF-20 a RF-25, RF-40 a RF-44 |
+| Páginas de bring-up y ajustes | RF-32, RF-41, RF-42 |
+| Dashboard, historial y página de diagnóstico | RF-30, RF-60 a RF-64 |
+| Pulsador físico, solicitud de reset y LED | RF-31, RF-50, RF-51, RF-54 |
+| Alarmas y recuperación del factory reset en Linux | RF-23, RF-24, RF-52, RF-53 |
+| Métricas del sistema y página de diagnóstico | RF-60 a RF-64 |
 
 ## 3. Vista física
 
@@ -111,9 +111,9 @@ flowchart TB
 
 ### Procesos
 
-Un único proceso propio, `envmond`, escrito en C, con servidor HTTP embebido. **Biblioteca HTTP: CivetWeb** (licencia MIT, compatible con GPL-3.0), vendorizada como fuente en el commit `3309a6ca` y compilada sin SSL, CGI, Lua ni WebSocket (decisión de Mateo; integrada en la Fase C, ver D4).
+Un único proceso propio, `envmond`, escrito en C, con servidor HTTP embebido. **Biblioteca HTTP: CivetWeb** (licencia MIT, compatible con GPL-3.0), vendorizada como fuente en el commit `3309a6ca` y compilada sin SSL, CGI, Lua ni WebSocket (integrada en la Fase C, ver D4).
 
-`envmond` tiene **un hilo de servicio + hilos HTTP de CivetWeb con mutex** (decisión de Mateo, 2026-11-27):
+`envmond` tiene **un hilo de servicio + hilos HTTP de CivetWeb con mutex** (decidido el 2026-11-27):
 
 - El **hilo de servicio** ejecuta un lazo `poll()`: lee la UART sin bloquear, atiende `SIGTERM`/`SIGINT` por `signalfd` y cumple los temporizadores de 1 s (`SYS`) y del intervalo de registro. Es el **único dueño** de la UART, la alarma, el historial, la configuración y el reset.
 - CivetWeb crea sus propios hilos (uno de escucha y el mínimo de trabajadores, `num_threads` 1 o 2). Sus manejadores **solo** leen una instantánea del estado o piden aplicar una configuración; ambas operaciones pasan por un mutex que se mantiene muy poco tiempo (copiar una estructura o dejar una petición). Ningún manejador escribe archivos ni toca la UART.
@@ -143,11 +143,11 @@ flowchart LR
     CONFIG <--> CFG["/etc/envmon/config"]
 ```
 
-| Módulo | Dueño | Prueba unitaria |
-|---|---|---|
-| `uart`, `parser`, `alarm`, `reset` | Mateo | PU-04, PU-05, PU-06, PU-12, PU-13 |
-| `config`, `logger`, `http`/API y páginas de bring-up/ajustes | Mateo | PU-07, PU-09, PU-11, PU-14, PU-15 |
-| `metrics` y páginas de consulta y diagnóstico | Juan Fernando | PU-08, PI-08, PI-10 |
+| Módulo | Prueba unitaria |
+|---|---|
+| `uart`, `parser`, `alarm`, `reset` | PU-04, PU-05, PU-06, PU-12, PU-13 |
+| `config`, `logger`, `http`/API y páginas de bring-up/ajustes | PU-07, PU-09, PU-11, PU-14, PU-15 |
+| `metrics` y páginas de consulta y diagnóstico | PU-08, PI-08, PI-10 |
 
 ### Archivos en la Raspberry Pi
 

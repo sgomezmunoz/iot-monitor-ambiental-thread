@@ -3,7 +3,7 @@
 
 /*
  * Puente entre el hilo del lazo (dueno unico del estado) y los hilos HTTP de
- * CivetWeb (docs/arquitectura.md §5, D4; decision de Mateo).
+ * CivetWeb (docs/arquitectura.md §5, D4).
  *
  *  - El lazo publica una vista (instantanea, modo, configuracion, contadores
  *    UART) bajo un mutex corto; los manejadores HTTP la copian.

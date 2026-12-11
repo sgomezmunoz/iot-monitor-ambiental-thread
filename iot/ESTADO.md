@@ -6,7 +6,7 @@
 
 | Fase | Estado | Evidencia |
 |---|---|---|
-| 0. Repositorio | ✅ | Este repo parte de `anhenaobe/smart-environmental-monitoring-system` @ `4d9ac93` (commit `50c2294`) |
+| 0. Repositorio | ✅ | Este repo parte del monitor ambiental del curso de Linux embebido (commit `50c2294`) |
 | 1. Todo por USB-Serial-JTAG | ✅ | Los tres roles usan `usb_console.conf` y `usb_console.overlay`; la guía dice «puerto USB» y `/dev/ttyACM0` |
 | — Firmware `envmon_node` | ✅ | Reconstruido desde el Lab 4 (no existía `iot_envmon.zip`). Compila coordinador, gabinete, ventilador y simulado sin warnings |
 | — Puente `tools/puente_iot.py` | ✅ | 39 pruebas (`python3 -m unittest discover -s iot/tools/tests -v`), incluida una de punta a punta contra `coordinador_sim.py` |

@@ -3,7 +3,7 @@
 El software de la **Raspberry Pi Zero W Rev 1.1** (ARMv6 de 32 bits hard-float,
 un núcleo a 1 GHz, 512 MB, Raspberry Pi OS de 32 bits, Wi-Fi de 2,4 GHz, sin
 Ethernet y sin RTC) se ejecuta en Linux; no se programa con el binario STM32.
-El servicio definitivo `envmond` (responsable Mateo) valida tramas, agrega
+El servicio definitivo `envmond` valida tramas, agrega
 muestras, guarda histórico y configuración, gestiona alarmas y reset y sirve
 HTTP según [interfaces](../docs/interfaces.md) y
 [protocolo UART v0.2](../docs/protocolo-uart.md); se compila e instala según §6.
@@ -20,7 +20,7 @@ servicio**:
 
 ## 1. Entorno conocido y compilación
 
-En el banco de Andrew (27 a 29 de noviembre de 2026) la Raspberry Pi Zero W
+En el banco (27 a 29 de noviembre de 2026) la Raspberry Pi Zero W
 Rev 1.1 tenía Raspberry Pi OS 13 de 32 bits (`armhf`, `armv6l`), kernel
 `6.18.50+rpt-rpi-v6` y GCC 14.2.0. Allí `make -C linux clean all check CC=gcc`
 produjo `envmond` como ELF32 ARM EABI5, ARMv6, hard-float, y pasaron las 7
@@ -116,7 +116,7 @@ PORT=/dev/serial0
 
 Esperar `ECHO LPB,00000000`, `ECHO LPB,00000001`, `ECHO LPB,00000002`,
 resumen `LOOPBACK tx=3 echo=3 other=0 invalid_frames=0` y código de salida 0
-(en el banco de Andrew el loopback devolvió 3/3 tramas). `LPB` es una trama
+(en el banco el loopback devolvió 3/3 tramas). `LPB` es una trama
 **solo de loopback** y no pertenece al contrato del producto. Sin eco, con
 errores o con ecos duplicados o inesperados, el código de salida no es 0. La
 prueba verifica la ida y vuelta local, **no** la comunicación con la STM32.
@@ -221,7 +221,7 @@ sí se ensayó en la Raspberry Pi Zero W está en
 
 ## 6. Servicio `envmond`: compilación, pruebas e instalación
 
-`envmond` es el servicio definitivo (Mateo). No reemplaza a `uart_probe`: **no
+`envmond` es el servicio definitivo. No reemplaza a `uart_probe`: **no
 deben usar el mismo tty a la vez**. Guía de estudio: [guia-envmond.md](../docs/guia-envmond.md).
 
 ```sh
