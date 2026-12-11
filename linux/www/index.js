@@ -9,6 +9,8 @@
  *    pasa de 7 s: "Sin datos del STM32" y LED desconocidos.
  *  - Umbrales desde GET /api/config (config); sin config no se compara.
  *  - Eventos con addEventListener y DOM construido con createElement y textContent (CSP).
+ *  - Nodos Thread (Fase 6): tarjetas del gabinete 2 (nodos[], nodo 2) y del
+ *    ventilador (ventilador, o null si nunca llegó una ACT).
  * Las variables locales van en camelCase: la integración comprueba que cada
  * identificador con guion bajo sea un campo de interfaces.md. */
 "use strict";
@@ -25,6 +27,16 @@ const DESC_SENSOR = {
   1: "Falla del sensor: sin respuesta o tiempo agotado",
   2: "Falla del sensor: checksum incorrecto",
   3: "Falla del sensor: valor fuera del rango físico",
+};
+
+/* Nodos Thread (interfaces.md §2, campos nodos y ventilador). */
+const NODO_GABINETE2 = 2;
+const ESTADOS_NODO = {
+  0: ["Lectura válida", "ok"],
+  1: ["Sin lecturas recientes", "warn"],
+  3: ["Fuera de rango", "error"],
+  4: ["Simulada (no es medición)", "warn"],
+  5: ["Nodo caído", "error"],
 };
 
 /* Patrones de protocolo-uart.md §5. */
@@ -240,6 +252,58 @@ function renderEstado(e) {
   texto("tele-seg-ultima", esNum(uart.seg_desde_ultima) ? uart.seg_desde_ultima + " s" : "—");
   texto("tele-err-sensor", stm ? entero(stm.err_i2c) : "—");
   texto("tele-stm32", stm ? "v" + stm.fw + " · " + duracion(stm.uptime_s) : "Sin STA");
+
+  renderNodo(e.nodos);
+  renderVentilador(e.ventilador);
+}
+
+function hace(seg) {
+  return esNum(seg) ? "Última trama hace " + duracion(seg) : "—";
+}
+
+/* Tarjeta del gabinete 2: última NOD del nodo 2, o "sin datos". */
+function renderNodo(nodos) {
+  const n = Array.isArray(nodos) ? nodos.find((x) => x && x.nodo === NODO_GABINETE2) : undefined;
+  const c = $("card-nodo");
+  if (!n) {
+    texto("val-nodo-temp", "—");
+    texto("val-nodo-hr", "—");
+    etiqueta("tag-nodo", "Sin datos", "warn");
+    texto("desc-nodo", "Sin datos: aún no llega una trama del nodo");
+    texto("edad-nodo", "—");
+    if (c) c.dataset.state = "warn";
+    return;
+  }
+  const [nombre, tono] = ESTADOS_NODO[n.estado] || ["Estado desconocido", "warn"];
+  texto("val-nodo-temp", f2(n.temp_c));
+  texto("val-nodo-hr", f2(n.hr));
+  etiqueta("tag-nodo", nombre, tono);
+  texto("desc-nodo", "Estado del nodo: " + nombre + " (estado = " + entero(n.estado) + " · seq = " + entero(n.seq) + ")");
+  texto("edad-nodo", hace(n.seg_desde_ultima));
+  if (c) c.dataset.state = tono;
+}
+
+/* Tarjeta del ventilador: última ACT, o "sin datos" si es null. */
+function renderVentilador(v) {
+  const c = $("card-ventilador");
+  if (!v || typeof v !== "object") {
+    texto("val-ventilador", "sin datos");
+    etiqueta("tag-ventilador", "Sin datos", "warn");
+    texto("desc-ventilador", "Aún no llega una trama ACT del ventilador");
+    texto("edad-ventilador", "—");
+    if (c) c.dataset.state = "warn";
+    return;
+  }
+  texto("val-ventilador", v.encendido === true ? "Encendido" : "Apagado");
+  if (v.err === true) {
+    etiqueta("tag-ventilador", "Sin confirmar", "error");
+    texto("desc-ventilador", "El nodo no confirmó la orden: se muestra el estado ordenado, que puede no ser el real");
+  } else {
+    etiqueta("tag-ventilador", "Confirmado", "ok");
+    texto("desc-ventilador", "El nodo " + entero(v.nodo) + " confirmó el estado");
+  }
+  texto("edad-ventilador", hace(v.seg_desde_ultima));
+  if (c) c.dataset.state = v.err === true ? "error" : "ok";
 }
 
 function renderSinConexion() {
@@ -267,6 +331,14 @@ function renderSinConexion() {
   ponerLed("led-rojo", LED.desconocido);
   for (const id of ["tele-seq", "tele-tramas-ok", "tele-perdidas", "tele-err-uart", "tele-seg-ultima",
                     "tele-err-sensor", "tele-stm32"]) texto(id, "—");
+  for (const id of ["val-nodo-temp", "val-nodo-hr", "desc-nodo", "edad-nodo",
+                    "val-ventilador", "desc-ventilador", "edad-ventilador"]) texto(id, "—");
+  etiqueta("tag-nodo", "—", "neutral");
+  etiqueta("tag-ventilador", "—", "neutral");
+  for (const id of ["card-nodo", "card-ventilador"]) {
+    const c = $(id);
+    if (c) c.dataset.state = "error";
+  }
 }
 
 async function actualizarEstado() {

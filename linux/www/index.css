@@ -379,6 +379,7 @@ button, input, select {
 .kpi-card.is-focal {
   border-bottom: var(--indicator);
 }
+.kpi-card--half { grid-column: span 6; }   /* nodos Thread: gabinete 2 y ventilador */
 .kpi-card[data-state="ok"] { border-bottom-color: var(--positive); }
 .kpi-card[data-state="warn"] { border-bottom-color: var(--warning); }
 .kpi-card[data-state="error"] { border-bottom-color: var(--error); }

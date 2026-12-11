@@ -24,7 +24,9 @@ Definido en [protocolo-uart.md](protocolo-uart.md). **Andrew implementa el extre
   "estado_sistema": 1,
   "medicion": { "valida": true, "temp_c": 24.50, "hr": 53.10, "estado_sensor": 0, "seq": 42 },
   "uart": { "tramas_ok": 1200, "err_checksum": 0, "err_trama": 0, "desconocidas": 0, "perdidas": 0, "seg_desde_ultima": 0 },
-  "stm32": { "uptime_s": 3600, "err_i2c": 0, "causa_reset": 0, "fw": "0.3.0", "lazo_max_us": 850, "pila_libre_b": 2048 }
+  "stm32": { "uptime_s": 3600, "err_i2c": 0, "causa_reset": 0, "fw": "0.3.0", "lazo_max_us": 850, "pila_libre_b": 2048 },
+  "nodos": [ { "nodo": 2, "estado": 0, "temp_c": 24.50, "hr": 53.10, "seq": 42, "seg_desde_ultima": 1 } ],
+  "ventilador": { "nodo": 3, "encendido": true, "err": false, "seg_desde_ultima": 0 }
 }
 ```
 
@@ -33,6 +35,22 @@ Definido en [protocolo-uart.md](protocolo-uart.md). **Andrew implementa el extre
 - La frecuencia normal de ENV es 3 s; el resumen histórico se agrega por tiempo, no por conteo fijo de tramas. SYS conserva 1 Hz.
 - Cuando `medicion.valida = false`, `temp_c` y `hr` valen `null`.
 - El registro histórico del propio `envmond` (Mateo) consume las muestras validadas en memoria y las agrega por minuto, sin leer un archivo JSON.
+
+#### Nodos Thread (Fase 6)
+
+`nodos` y `ventilador` vienen de las tramas `NOD` y `ACT` que el puente IoT (`iot/tools/puente_iot.py --fifo`) escribe en la FIFO de `envmond` (`--fifo-nodos`, por defecto `/run/envmon/nodos`). El formato de esas tramas es la propuesta de [iot/README.md](../iot/README.md) §7 (pendiente de acuerdo; no forma parte de `protocolo-uart.md`). No pasan por la UART ni cambian `medicion`, `uart`, `estado_sistema`, las alarmas ni el historial. El historial y las alarmas del gabinete 2 no están implementados.
+
+- `nodos`: lista con la última `NOD` de cada nodo, ordenada por `nodo` (como máximo 8 nodos; `[]` si no llegó ninguna).
+  - `nodo`: número de nodo (`2` es el gabinete 2).
+  - `estado`: 0 válida, 1 sin lecturas recientes, 3 fuera de rango, 4 simulada (trae valores, no es medición), 5 nodo caído (60 s sin notificaciones).
+  - `temp_c` y `hr`: °C y % con dos decimales, o `null` si la trama no los trajo (siempre `null` en los estados 1 y 5; en el 3 pueden faltar).
+  - `seq`: el `seq` de la trama.
+  - `seg_desde_ultima`: segundos desde la última `NOD` de ese nodo.
+- `ventilador`: la última `ACT` recibida, o `null` si nunca llegó una.
+  - `nodo`: número de nodo (`3` es el ventilador).
+  - `encendido`: `true` si el estado ordenado es encendido (`v = 1`).
+  - `err`: `true` si el nodo no confirmó la orden (`err = 1`); entonces `encendido` es lo ordenado, no lo confirmado.
+  - `seg_desde_ultima`: segundos desde la última `ACT`.
 
 ## 2bis. API HTTP de `envmond`
 
@@ -77,6 +95,7 @@ El formato de §2, más `"nombre"` (texto, o `null` en bring-up).
 - Mientras no llega una `ENV`, `medicion` vale `{ "valida": false, "temp_c": null, "hr": null, "estado_sensor": null, "seq": null }`.
 - Mientras no llega un `STA`, `stm32` vale `null`.
 - Mientras no llega ninguna trama, `uart.seg_desde_ultima` vale `null`.
+- Mientras no llega ninguna `NOD`, `nodos` vale `[]`; mientras no llega ninguna `ACT`, `ventilador` vale `null`.
 - `estado_sistema` vale 3 durante un reset en curso.
 
 ### `GET /api/historial?horas=N`
