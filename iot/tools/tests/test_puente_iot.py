@@ -444,7 +444,7 @@ class TestPuntaAPunta(unittest.TestCase):
                 self.assertIsNotNone(m, t)
                 self.assertEqual(m.group(2), cs_ref(m.group(1)), t)
                 self.assertLessEqual(len(t), p.LARGO_MAX)
-        self.assertTrue(any("DTR y RTS en bajo" in e for e in eventos))
+        self.assertTrue(any(re.search(r"puerto \S+ abierto$", e) for e in eventos), eventos)
 
 
 class TestContratoFirmware(unittest.TestCase):
@@ -524,6 +524,56 @@ class TestAperturaSinReinicio(unittest.TestCase):
         self.assertEqual(eventos[-1], ("dtr", False, True))
         self.assertFalse(ser.dtr)
         self.assertFalse(ser.rts)
+
+
+class TestShellMudoSeReinicia(unittest.TestCase):
+    """Un C6 que arrancó sin host leyendo deja el shell mudo: toda escritura da
+    timeout. El puente reabre reiniciando el chip (DTR y RTS bajos al abrir)."""
+
+    def test_timeout_de_escritura_reabre_con_reinicio(self):
+        aperturas = []
+        detener = threading.Event()
+
+        class Mod:
+            EIGHTBITS, PARITY_NONE, STOPBITS_ONE = 8, "N", 1
+
+            class SerialException(Exception):
+                pass
+
+            class SerialTimeoutException(SerialException):
+                pass
+
+            class Serial:
+                def __init__(self):
+                    self.dtr = self.rts = True
+                    self.in_waiting = 0
+
+                def open(self):
+                    aperturas.append((self.dtr, self.rts))
+                    if len(aperturas) >= 2:
+                        detener.set()
+
+                def write(self, datos):
+                    raise Mod.SerialTimeoutException("Write timeout")
+
+                def read(self, n):
+                    return b""
+
+                def close(self):
+                    pass
+
+        registro = []
+        enlace = p.Enlace("/dev/falso", registro.append, retardo_inicio=0,
+                          espera_reconexion=0, intervalo_cmd=0)
+        puente = p.Puente("fd00::2", "fd00::3", enlace.enviar, registro.append)
+        hilo = threading.Thread(target=enlace._correr_con, args=(Mod, puente, detener))
+        hilo.start()
+        hilo.join(5)
+        detener.set()
+        self.assertFalse(hilo.is_alive())
+        self.assertEqual(aperturas[0], (True, False))   # primera: sin reiniciar
+        self.assertEqual(aperturas[1], (False, False))  # segunda: reinicia el chip
+        self.assertTrue(any("no responde" in r for r in registro), registro)
 
 
 if __name__ == "__main__":

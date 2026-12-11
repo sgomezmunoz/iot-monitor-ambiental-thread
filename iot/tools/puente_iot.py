@@ -661,7 +661,7 @@ class Enlace:
     def enviar(self, comando: str) -> None:
         self._cola.append(comando)
 
-    def _abrir(self, serial):
+    def _abrir(self, serial, reiniciar=False):
         ser = serial.Serial()            # sin abrir: DTR/RTS se fijan antes de open()
         ser.port = self.puerto
         ser.baudrate = 115200
@@ -673,9 +673,13 @@ class Enlace:
         # En el USB-Serial-JTAG, DTR=0 con RTS=1 reinicia el chip. Linux sube
         # ambas líneas al abrir y pyserial aplica DTR antes que RTS: se abre con
         # DTR alto y RTS bajo, y DTR baja después, sin pasar nunca por 0/1.
-        ser.dtr = True
+        # Con reiniciar=True se abre con las dos en bajo: el paso transitorio por
+        # DTR=0/RTS=1 reinicia el chip (rescate de un shell mudo).
+        ser.dtr = not reiniciar
         ser.rts = False
         ser.open()
+        if reiniciar:
+            return ser
         try:
             ser.dtr = False
         except OSError as e:     # un pty no tiene líneas de módem (como en pyserial)
@@ -686,10 +690,14 @@ class Enlace:
     def correr(self, puente: Puente, detener: threading.Event) -> None:
         import serial  # import diferido: la lógica y sus pruebas no lo necesitan
 
+        self._correr_con(serial, puente, detener)
+
+    def _correr_con(self, serial, puente: Puente, detener: threading.Event) -> None:
         aviso_fallo = None
+        reiniciar = False
         while not detener.is_set():
             try:
-                ser = self._abrir(serial)
+                ser = self._abrir(serial, reiniciar)
             except (serial.SerialException, OSError, ValueError) as e:
                 if str(e) != aviso_fallo:
                     aviso_fallo = str(e)
@@ -698,7 +706,13 @@ class Enlace:
                 detener.wait(self.espera_reconexion)
                 continue
             aviso_fallo = None
-            self._registrar("puerto %s abierto (DTR y RTS en bajo)" % self.puerto)
+            if reiniciar:
+                self._registrar("puerto %s abierto reiniciando el coordinador" % self.puerto)
+            else:
+                self._registrar("puerto %s abierto" % self.puerto)
+            # Tras un reinicio, esperar el arranque (CONFIG_BOOT_DELAY=1500 y Thread)
+            retardo = self.retardo_inicio + (4.0 if reiniciar else 0.0)
+            reiniciar = False
             self._cola.clear()
             abierto = self._reloj()
             conectado = False
@@ -707,7 +721,7 @@ class Enlace:
             try:
                 while not detener.is_set():
                     ahora = self._reloj()
-                    if not conectado and ahora - abierto >= self.retardo_inicio:
+                    if not conectado and ahora - abierto >= retardo:
                         puente.al_conectar(ahora)
                         conectado = True
                     if self._cola and ahora - ultimo_cmd >= self.intervalo_cmd:
@@ -732,6 +746,11 @@ class Enlace:
                             buf.clear()
                     if conectado:
                         puente.tick(self._reloj())
+            except serial.SerialTimeoutException:
+                # El shell no lee: el chip arrancó sin host y quedó mudo
+                self._registrar("el coordinador no responde en %s; se reinicia al reabrir"
+                                % self.puerto)
+                reiniciar = True
             except (serial.SerialException, OSError) as e:
                 self._registrar("puerto %s perdido (%s)" % (self.puerto, e))
             finally:

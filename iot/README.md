@@ -243,6 +243,7 @@ La ML-EID no cambia mientras el dataset sea el mismo. Si se forma una red nueva,
 
 - **`west flash` no encuentra la placa.** Mantené BOOT (GPIO9) presionado al conectar el cable y revisá que use el puerto "USB", no el "UART". En WSL, volvé a hacer `usbipd attach`.
 - **La placa se reinicia al abrir el puerto.** Es la secuencia DTR/RTS: un programa que baja DTR antes que RTS pasa por DTR=0, RTS=1 y reinicia el chip (pasa con pyserial y `dtr=False, rts=False`). El puente lo evita; para tus scripts usá `dtr=True, rts=False` antes de `open()` y `dtr=False` después. Con el reinicio no se pierde nada: el nodo vuelve solo a la red.
+- **El shell no responde (la escritura da timeout y no sale nada).** Pasa cuando la placa arrancó sin que nadie leyera su consola, por ejemplo el coordinador al encender la Pi antes que el puente. Se arregla reiniciándola; el puente lo detecta y la reinicia solo una vez. A mano: abrí el puerto con DTR y RTS en bajo (pyserial `dtr=False, rts=False` antes de `open()`) o desenchufá y volvé a enchufar mientras la consola está abierta.
 - **No llegan los mensajes de arranque.** El puerto se reenumera al reiniciar. `CONFIG_BOOT_DELAY=1500` da tiempo para reabrir la consola; si no alcanza, `kernel reboot cold` desde la consola abierta.
 - **La Pi se reinicia o el C6 #1 se desconecta.** La fuente es débil: el C6 #1 toma corriente del USB de la Pi. Usá una de 5 V y al menos 2 A; `vcgencmd get_throttled` debe dar `0x0`.
 - **Un solo puerto por placa.** Mientras la Pi usa la consola del C6 #1, ningún otro programa puede abrirla.
