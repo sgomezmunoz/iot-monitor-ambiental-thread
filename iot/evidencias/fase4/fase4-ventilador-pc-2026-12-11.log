@@ -1,0 +1,56 @@
+[2026-12-11 01:26:27.757] == Fase 4 (parte 2): ventilador y conectividad, coordinador en COM4 (PC)
+[2026-12-11 01:26:27.800] < coap receive response error 28: ResponseTimeout--- 1 messages dropped ---
+[2026-12-11 01:26:27.801] < [00:04:48.038,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.803] < [00:05:00.261,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.803] < [00:05:10.389,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.803] < [00:05:15.600,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.804] < [00:05:15.930,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.805] < [00:05:20.130,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.806] < [00:05:24.995,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.806] < [00:05:25.910,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.807] < [00:05:30.101,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.808] < [00:05:33.721,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.809] < [00:05:34.774,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.810] < [00:05:35.264,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.810] < [00:05:35.933,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.811] < [00:05:36.352,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.811] < [00:05:37.760,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.812] < [00:05:39.581,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.813] < [00:05:41.115,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.814] < [00:05:44.859,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.814] < [00:05:50.538,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.815] < [00:06:04.297,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.816] < [00:06:12.821,000] <err> ieee802154_esp32: No pkt available
+[2026-12-11 01:26:27.817] < coap receive response error 28: ResponseTimeout
+[2026-12-11 01:26:28.817] > 
+[2026-12-11 01:26:29.923] > ot state
+[2026-12-11 01:26:29.925] < ot state
+[2026-12-11 01:26:30.032] < router
+[2026-12-11 01:26:30.032] < Done
+[2026-12-11 01:26:32.008] > ot ping fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 16 3
+[2026-12-11 01:26:32.126] < ot ping fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 16 3
+[2026-12-11 01:26:32.127] < 24 bytes from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94: icmp_seq=3 hlim=64 time=13ms
+[2026-12-11 01:26:33.127] < 24 bytes from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94: icmp_seq=4 hlim=64 time=12ms
+[2026-12-11 01:26:34.111] < 24 bytes from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94: icmp_seq=5 hlim=64 time=12ms
+[2026-12-11 01:26:34.112] < 3 packets transmitted, 3 packets received. Packet loss = 0.0%. Round-trip min/avg/max = 12/12.333/13 ms.
+[2026-12-11 01:26:34.113] < Done
+[2026-12-11 01:26:40.025] > ot ping fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 16 3
+[2026-12-11 01:26:40.133] < ot ping fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 16 3
+[2026-12-11 01:26:40.135] < 24 bytes from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7: icmp_seq=6 hlim=64 time=66ms
+[2026-12-11 01:26:41.134] < 24 bytes from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7: icmp_seq=7 hlim=64 time=24ms
+[2026-12-11 01:26:42.118] < 24 bytes from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7: icmp_seq=8 hlim=64 time=24ms
+[2026-12-11 01:26:42.118] < 3 packets transmitted, 3 packets received. Packet loss = 0.0%. Round-trip min/avg/max = 24/38.000/66 ms.
+[2026-12-11 01:26:42.119] < Done
+[2026-12-11 01:26:48.104] > ot coap start
+[2026-12-11 01:26:48.106] < ot coap start
+[2026-12-11 01:26:48.106] < Done
+[2026-12-11 01:26:50.196] == Actuador ventilador
+[2026-12-11 01:26:50.197] > ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+[2026-12-11 01:26:50.306] < ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+[2026-12-11 01:26:50.306] < Done
+[2026-12-11 01:26:50.307] < coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+[2026-12-11 01:26:56.240] > ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 0
+[2026-12-11 01:26:56.365] < ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 0
+[2026-12-11 01:26:56.366] < Done
+[2026-12-11 01:26:56.367] < coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617600
+[2026-12-11 01:27:02.296] == Fin

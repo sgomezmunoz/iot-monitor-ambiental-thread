@@ -1,0 +1,122 @@
+[2026-12-11 01:01:27.048] !! abrir: [Errno 13] could not open port /dev/ttyACM0: [Errno 13] Permission denied: '/dev/ttyACM0'
+[2026-12-11 01:01:27.554] == Fase 4 envmon: puerto /dev/ttyACM0
+[2026-12-11 01:01:28.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:29.788] !! puerto reabierto
+[2026-12-11 01:01:31.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:32.078] !! puerto reabierto
+[2026-12-11 01:01:33.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:34.571] !! puerto reabierto
+[2026-12-11 01:01:35.575] > 
+[2026-12-11 01:01:36.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:37.038] !! puerto reabierto
+[2026-12-11 01:01:37.039] > ot state
+[2026-12-11 01:01:38.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:39.568] !! puerto reabierto
+[2026-12-11 01:01:39.568] > ot channel
+[2026-12-11 01:01:41.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:42.317] !! puerto reabierto
+[2026-12-11 01:01:42.318] > ot panid
+[2026-12-11 01:01:43.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:44.816] !! puerto reabierto
+[2026-12-11 01:01:44.817] > ot networkname
+[2026-12-11 01:01:46.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:47.568] !! puerto reabierto
+[2026-12-11 01:01:47.568] > ot rloc16
+[2026-12-11 01:01:49.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:50.067] !! puerto reabierto
+[2026-12-11 01:01:50.068] > ot ipaddr mleid
+[2026-12-11 01:01:51.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:52.802] !! puerto reabierto
+[2026-12-11 01:01:52.803] > ot neighbor table
+[2026-12-11 01:01:54.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:55.567] !! puerto reabierto
+[2026-12-11 01:01:55.569] > ot child table
+[2026-12-11 01:01:57.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:01:58.549] !! puerto reabierto
+[2026-12-11 01:01:58.549] > ot router table
+[2026-12-11 01:02:00.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:01.307] !! puerto reabierto
+[2026-12-11 01:02:01.318] == Conectividad
+[2026-12-11 01:02:01.318] > ot ping fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94
+[2026-12-11 01:02:03.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:04.078] !! puerto reabierto
+[2026-12-11 01:02:05.487] > ot ping fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7
+[2026-12-11 01:02:06.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:07.049] !! puerto reabierto
+[2026-12-11 01:02:09.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:10.048] !! puerto reabierto
+[2026-12-11 01:02:10.049] == CoAP
+[2026-12-11 01:02:10.050] > ot coap start
+[2026-12-11 01:02:11.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:12.807] !! puerto reabierto
+[2026-12-11 01:02:12.808] == Observe gabinete env/air durante 100 s
+[2026-12-11 01:02:12.809] > ot coap observe fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 env/air
+[2026-12-11 01:02:14.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:15.827] !! puerto reabierto
+[2026-12-11 01:02:17.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:18.799] !! puerto reabierto
+[2026-12-11 01:02:21.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:22.049] !! puerto reabierto
+[2026-12-11 01:02:24.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:25.057] !! puerto reabierto
+[2026-12-11 01:02:27.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:28.289] !! puerto reabierto
+[2026-12-11 01:02:30.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:31.317] !! puerto reabierto
+[2026-12-11 01:02:33.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:34.543] !! puerto reabierto
+[2026-12-11 01:02:36.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:37.787] !! puerto reabierto
+[2026-12-11 01:02:40.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:41.034] !! puerto reabierto
+[2026-12-11 01:02:43.259] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:44.297] !! puerto reabierto
+[2026-12-11 01:02:46.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:47.557] !! puerto reabierto
+[2026-12-11 01:02:50.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:51.038] !! puerto reabierto
+[2026-12-11 01:02:53.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:54.299] !! puerto reabierto
+[2026-12-11 01:02:56.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:02:57.808] !! puerto reabierto
+[2026-12-11 01:03:00.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:01.283] !! puerto reabierto
+[2026-12-11 01:03:03.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:04.788] !! puerto reabierto
+[2026-12-11 01:03:07.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:08.544] !! puerto reabierto
+[2026-12-11 01:03:11.010] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:12.057] !! puerto reabierto
+[2026-12-11 01:03:14.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:15.536] !! puerto reabierto
+[2026-12-11 01:03:18.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:19.297] !! puerto reabierto
+[2026-12-11 01:03:22.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:23.038] !! puerto reabierto
+[2026-12-11 01:03:25.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:26.795] !! puerto reabierto
+[2026-12-11 01:03:29.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:30.549] !! puerto reabierto
+[2026-12-11 01:03:33.258] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:34.297] !! puerto reabierto
+[2026-12-11 01:03:37.008] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:38.046] !! puerto reabierto
+[2026-12-11 01:03:40.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:41.784] !! puerto reabierto
+[2026-12-11 01:03:44.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:45.798] !! puerto reabierto
+[2026-12-11 01:03:48.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:49.797] !! puerto reabierto
+[2026-12-11 01:03:52.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:53.789] !! puerto reabierto
+[2026-12-11 01:03:53.790] == Actuador ventilador
+[2026-12-11 01:03:53.790] > ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+[2026-12-11 01:03:56.508] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:03:57.557] !! puerto reabierto
+[2026-12-11 01:03:59.969] > ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 0
+[2026-12-11 01:04:00.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:04:01.817] !! puerto reabierto
+[2026-12-11 01:04:04.758] !! puerto desconectado (SerialException); reabriendo
+[2026-12-11 01:04:05.777] !! puerto reabierto
+[2026-12-11 01:04:05.978] > ot coap cancel
+[2026-12-11 01:04:07.986] == Fin

@@ -1,0 +1,95 @@
+[2026-12-11 01:43:31.633] == Fase 4 envmon: coordinador C6 #1 en /dev/ttyACM0 (Raspberry Pi Zero W)
+[2026-12-11 01:43:33.641] > 
+[2026-12-11 01:43:34.647] > ot state
+[2026-12-11 01:43:36.657] !! shell mudo: reinicio del C6 (DTR=0, RTS=0 al abrir, README sec. 9)
+[2026-12-11 01:43:39.869] !! puerto reabierto tras reinicio
+[2026-12-11 01:43:42.073] < ***** delaying boot 1500ms (per build configuration) *****
+[2026-12-11 01:43:42.075] < *** Booting Zephyr OS build v4.4.0-14046-g4f7858710fa6 (delayed boot 1500ms) ***
+[2026-12-11 01:43:42.076] < WARNING: Using a potentially insecure PSA ITS encryption key provider.
+[2026-12-11 01:43:42.077] < [00:00:05.007,000] <wrn> secure_storage: Using a potentially insecure PSA ITS encryption key provider.
+[2026-12-11 01:43:42.283] < envmon node ready: sensor: none, CoAP on UDP 5683: no resources, Thread: auto-join "envmon" on channel 15. OpenThread commands start with "ot".
+[2026-12-11 01:43:47.902] > 
+[2026-12-11 01:43:48.909] > ot state
+[2026-12-11 01:43:49.113] < ot state
+[2026-12-11 01:43:49.115] < router
+[2026-12-11 01:43:49.116] < Done
+[2026-12-11 01:43:50.923] > ot channel
+[2026-12-11 01:43:51.127] < ot channel
+[2026-12-11 01:43:51.130] < 15
+[2026-12-11 01:43:51.130] < Done
+[2026-12-11 01:43:52.937] > ot panid
+[2026-12-11 01:43:53.142] < ot panid
+[2026-12-11 01:43:53.144] < 0xabcd
+[2026-12-11 01:43:53.146] < Done
+[2026-12-11 01:43:54.953] > ot networkname
+[2026-12-11 01:43:55.158] < ot networkname
+[2026-12-11 01:43:55.160] < envmon
+[2026-12-11 01:43:55.161] < Done
+[2026-12-11 01:43:56.967] > ot rloc16
+[2026-12-11 01:43:57.172] < ot rloc16
+[2026-12-11 01:43:57.174] < a400
+[2026-12-11 01:43:57.176] < Done
+[2026-12-11 01:43:58.984] > ot ipaddr mleid
+[2026-12-11 01:43:59.189] < ot ipaddr mleid
+[2026-12-11 01:43:59.191] < fd4e:f649:6e94:4db7:360b:653:c04c:71dd
+[2026-12-11 01:43:59.192] < Done
+[2026-12-11 01:44:00.998] > ot neighbor table
+[2026-12-11 01:44:01.206] < ot neighbor table
+[2026-12-11 01:44:01.208] < | Role | RLOC16 | Age | Avg RSSI | Last RSSI | LQ In |R|D|N| Extended MAC     | Version |
+[2026-12-11 01:44:01.209] < +------+--------+-----+----------+-----------+-------+-+-+-+------------------+---------+
+[2026-12-11 01:44:01.210] < |   R  | 0x2800 |   0 |      -61 |       -61 |     3 |1|1|1| 3278b6779e9077e1 |       2 |
+[2026-12-11 01:44:01.212] < |   R  | 0xc800 |   6 |      -65 |       -65 |     3 |1|1|1| b22512e9cdfd6eb1 |       2 |
+[2026-12-11 01:44:01.215] < Done
+[2026-12-11 01:44:03.022] > ot child table
+[2026-12-11 01:44:03.229] < ot child table
+[2026-12-11 01:44:03.231] < | ID  | RLOC16 | Timeout    | Age        | LQ In | C_VN |R|D|N|Ver|CSL|QMsgCnt|Suprvsn| Extended MAC     |
+[2026-12-11 01:44:03.232] < +-----+--------+------------+------------+-------+------+-+-+-+---+---+-------+-------+------------------+
+[2026-12-11 01:44:03.233] < Done
+[2026-12-11 01:44:05.041] > ot router table
+[2026-12-11 01:44:05.249] < ot router table
+[2026-12-11 01:44:05.251] < | ID | RLOC16 | Next Hop | Path Cost | LQ In | LQ Out | Age | Extended MAC     | Link |
+[2026-12-11 01:44:05.252] < +----+--------+----------+-----------+-------+--------+-----+------------------+------+
+[2026-12-11 01:44:05.253] < | 10 | 0x2800 |       50 |         1 |     3 |      3 |   4 | 3278b6779e9077e1 |    1 |
+[2026-12-11 01:44:05.256] < | 41 | 0xa400 |       63 |         0 |     0 |      0 |   0 | 0000000000000000 |    0 |
+[2026-12-11 01:44:05.258] < | 50 | 0xc800 |       10 |         1 |     3 |      3 |   3 | b22512e9cdfd6eb1 |    1 |
+[2026-12-11 01:44:05.260] < Done
+[2026-12-11 01:44:07.070] == Conectividad
+[2026-12-11 01:44:07.071] > ot ping fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 16 3
+[2026-12-11 01:44:07.276] < ot ping fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 16 3
+[2026-12-11 01:44:07.278] < 24 bytes from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94: icmp_seq=1 hlim=64 time=27ms
+[2026-12-11 01:44:08.283] < 24 bytes from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94: icmp_seq=2 hlim=64 time=12ms
+[2026-12-11 01:44:09.090] < 24 bytes from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94: icmp_seq=3 hlim=64 time=12ms
+[2026-12-11 01:44:09.093] < 3 packets transmitted, 3 packets received. Packet loss = 0.0%. Round-trip min/avg/max = 12/17.000/27 ms.
+[2026-12-11 01:44:09.094] < Done
+[2026-12-11 01:44:15.115] > ot ping fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 16 3
+[2026-12-11 01:44:15.320] < ot ping fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 16 3
+[2026-12-11 01:44:15.322] < 24 bytes from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7: icmp_seq=4 hlim=64 time=28ms
+[2026-12-11 01:44:16.327] < 24 bytes from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7: icmp_seq=5 hlim=64 time=12ms
+[2026-12-11 01:44:17.332] < 24 bytes from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7: icmp_seq=6 hlim=64 time=12ms
+[2026-12-11 01:44:17.334] < 3 packets transmitted, 3 packets received. Packet loss = 0.0%. Round-trip min/avg/max = 12/17.333/28 ms.
+[2026-12-11 01:44:17.337] < Done
+[2026-12-11 01:44:23.157] == CoAP
+[2026-12-11 01:44:23.159] > ot coap start
+[2026-12-11 01:44:23.364] < ot coap start
+[2026-12-11 01:44:23.366] < Done
+[2026-12-11 01:44:25.172] == Observe gabinete env/air durante 100 s
+[2026-12-11 01:44:25.174] > ot coap observe fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 env/air
+[2026-12-11 01:44:25.199] < ot coap observe fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 env/air
+[2026-12-11 01:44:25.201] < Done
+[2026-12-11 01:44:25.404] < coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 OBS=4 with payload: a26174f94e2d6168f95406
+[2026-12-11 01:45:10.570] < coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 OBS=5 with payload: a26174f94e336168f95405
+[2026-12-11 01:45:55.702] < coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 OBS=6 with payload: a26174f94e336168f95405
+[2026-12-11 01:46:05.336] == Actuador ventilador
+[2026-12-11 01:46:05.338] > ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+[2026-12-11 01:46:05.544] < ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 1
+[2026-12-11 01:46:05.546] < Done
+[2026-12-11 01:46:05.547] < coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617601
+[2026-12-11 01:46:11.367] > ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 0
+[2026-12-11 01:46:11.572] < ot coap put fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 act/fan con 0
+[2026-12-11 01:46:11.574] < Done
+[2026-12-11 01:46:11.576] < coap response from fd4e:f649:6e94:4db7:d6c3:2c33:fa13:62b7 with payload: a1617600
+[2026-12-11 01:46:17.397] > ot coap cancel
+[2026-12-11 01:46:17.421] < ot coap cancel
+[2026-12-11 01:46:17.423] < Done
+[2026-12-11 01:46:17.426] < coap response from fd4e:f649:6e94:4db7:b32b:ef20:79bb:cd94 with payload: a26174f94e2d6168f95408
+[2026-12-11 01:46:19.435] == Fin
