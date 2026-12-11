@@ -57,10 +57,10 @@ arrancar() { # nombre del caso
         valgrind --leak-check=full --show-leak-kinds=definite,indirect --errors-for-leak-kinds=definite,indirect \
             --error-exitcode=99 --log-file="$W/$1.vg" \
             "$ENVMOND" --uart "$W/tty-envmond" --config-dir "$W/etc" --data-dir "$W/datos" \
-            --http-puerto "$HTTP_PUERTO" --www-dir "$WWW" 2>"$LOG" &
+            --http-puerto "$HTTP_PUERTO" --www-dir "$WWW" --fifo-nodos "$W/nodos" 2>"$LOG" &
     else
         "$ENVMOND" --uart "$W/tty-envmond" --config-dir "$W/etc" --data-dir "$W/datos" \
-            --http-puerto "$HTTP_PUERTO" --www-dir "$WWW" 2>"$LOG" &
+            --http-puerto "$HTTP_PUERTO" --www-dir "$WWW" --fifo-nodos "$W/nodos" 2>"$LOG" &
     fi
     ENVMOND_PID=$!
     for _ in $(seq 1 100); do grep -q "http: escuchando" "$LOG" 2>/dev/null && break; sleep 0.2; done
@@ -288,7 +288,7 @@ else
     est > "$W/g.0"
     comprobar "G: sin tramas: medicion nula, stm32 null y seg_desde_ultima null" \
         sh -c "grep -q '\"medicion\":{\"valida\":false,\"temp_c\":null,\"hr\":null,\"estado_sensor\":null,\"seq\":null}' '$W/g.0' \
-               && grep -q '\"seg_desde_ultima\":null},\"stm32\":null}' '$W/g.0' && grep -q '\"estado_sistema\":1' '$W/g.0'"
+               && grep -q '\"seg_desde_ultima\":null},\"stm32\":null,\"nodos\":\[\],\"ventilador\":null}' '$W/g.0' && grep -q '\"estado_sistema\":1' '$W/g.0'"
     # Linea de tiempo del simulador (s): 0 STA y ENV valida (seq 0); 3-8 silencio;
     # 8 ENV con estado 1 (seq 1); hasta 14 silencio.
     "$SIM" "$W/tty-stm32" sta env 21 45 1 espera 5 falla 1 espera 3 > "$W/g.rx" &
@@ -313,6 +313,32 @@ else
         grep -q '"uart":{"tramas_ok":3,"err_checksum":0,"err_trama":0,"desconocidas":0,"perdidas":0' "$W/g.3"
     comprobar "G: estado_sistema sigue en 1 (sin datos no es alarma)" grep -q '"estado_sistema":1' "$W/g.3"
     detener g
+
+    echo "== H. Nodos Thread por la FIFO (Fase 6): NOD/ACT no tocan el flujo UART =="
+    reiniciar_dirs
+    "$CREAR" "$W/etc"
+    arrancar h
+    comprobar "H: envmond crea la FIFO de nodos" [ -p "$W/nodos" ]
+    comprobar "H: la FIFO tiene modo 0660" sh -c "stat -c %a '$W/nodos' | grep -qx 660"
+    # El escritor abre, escribe y cierra (como el puente al reiniciarse).
+    printf '$NOD,02,00000042,+02450,05310,0*72\r\n' > "$W/nodos"
+    printf '$ACT,03,1,0*78\r\n$ENV,00000001,+02000,04000,0*41\r\n' > "$W/nodos"
+    sleep 0.5
+    curl -s "$URL/api/estado" > "$W/h.1"
+    comprobar "H: nodos con el gabinete 2" \
+        grep -qE '"nodos":\[\{"nodo":2,"estado":0,"temp_c":24.50,"hr":53.10,"seq":42,"seg_desde_ultima":[01]\}\]' "$W/h.1"
+    comprobar "H: ventilador encendido y confirmado" \
+        grep -qE '"ventilador":\{"nodo":3,"encendido":true,"err":false,"seg_desde_ultima":[01]\}' "$W/h.1"
+    comprobar "H: la ENV por la FIFO no es medicion ni cuenta en uart" \
+        sh -c "grep -q '\"medicion\":{\"valida\":false,\"temp_c\":null,\"hr\":null,\"estado_sensor\":null,\"seq\":null}' '$W/h.1' \
+               && grep -q '\"uart\":{\"tramas_ok\":0,\"err_checksum\":0,\"err_trama\":0,\"desconocidas\":0' '$W/h.1'"
+    # Sin escritor: con O_RDWR no hay POLLHUP en bucle (el lazo sigue sirviendo).
+    sleep 1
+    comprobar "H: sin escritor, envmond sigue respondiendo" sh -c "curl -sf '$URL/api/estado' > /dev/null"
+    detener h
+    comprobar "H: el log registra la FIFO" grep -q "nodos: leyendo $W/nodos" "$W/h.log"
+    comprobar "H: cuenta 2 tramas de nodos y 1 desconocida" \
+        grep -q "fin nodos: tramas_ok=2 err_checksum=0 err_trama=0 desconocidas=1" "$W/h.log"
 fi
 
 echo "== $((casos - fallos))/$casos comprobaciones correctas =="

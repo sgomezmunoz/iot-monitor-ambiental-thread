@@ -17,7 +17,7 @@
 /* ---------- utilidades ---------- */
 
 typedef struct {
-    size_t env, sta, btn;
+    size_t env, sta, btn, nod, act;
     parser_msg_t ultimo;
 } recibido_t;
 
@@ -36,6 +36,8 @@ static recibido_t alimentar_n(parser_t *p, const char *s, size_t n) {
         if (t == PARSER_ENV) r.env++;
         else if (t == PARSER_STA) r.sta++;
         else if (t == PARSER_BTN) r.btn++;
+        else if (t == PARSER_NOD) r.nod++;
+        else if (t == PARSER_ACT) r.act++;
         if (t != PARSER_NADA) r.ultimo = m;
     }
     return r;
@@ -630,6 +632,144 @@ static void pu06_retroceso_sin_sta(void **state) {
     assert_int_equal(parser_contadores(&p)->tramas_ok, 6u);
 }
 
+/* ---------- NOD y ACT desde la FIFO de nodos (iot/README.md §7) ---------- */
+
+static void esperar_nod(const parser_msg_t *m, uint8_t nodo, uint32_t seq, uint8_t estado,
+                        bool hay_temp, int32_t temp, bool hay_hr, uint16_t hr) {
+    assert_int_equal(m->tipo, PARSER_NOD);
+    assert_int_equal(m->u.nod.nodo, nodo);
+    assert_int_equal(m->u.nod.seq, seq);
+    assert_int_equal(m->u.nod.estado, estado);
+    assert_int_equal(m->u.nod.hay_temp, hay_temp);
+    assert_int_equal(m->u.nod.temp_centi, temp);
+    assert_int_equal(m->u.nod.hay_hr, hay_hr);
+    assert_int_equal(m->u.nod.hr_centi, hr);
+}
+
+static void nod_estados_validos(void **state) {
+    (void)state;
+    parser_t p;
+    parser_init_nodos(&p);
+    /* Ejemplo de iot/README.md §7, con el checksum calculado a mano. */
+    recibido_t r = alimentar(&p, "$NOD,02,00000042,+02450,05310,0*72\r\n");
+    assert_int_equal(r.nod, 1u);
+    esperar_nod(&r.ultimo, 2u, 42u, 0u, true, 2450, true, 5310u);
+    r = alimentar_carga(&p, "NOD,02,00000043,,,1");          /* sin lecturas recientes */
+    esperar_nod(&r.ultimo, 2u, 43u, 1u, false, 0, false, 0u);
+    r = alimentar_carga(&p, "NOD,02,00000044,+09000,05310,3"); /* fuera de rango, con valores */
+    esperar_nod(&r.ultimo, 2u, 44u, 3u, true, 9000, true, 5310u);
+    r = alimentar_carga(&p, "NOD,02,00000045,,,3");          /* fuera de rango, no caben */
+    esperar_nod(&r.ultimo, 2u, 45u, 3u, false, 0, false, 0u);
+    r = alimentar_carga(&p, "NOD,02,00000046,-00520,,3");    /* en 3 cada valor es opcional */
+    esperar_nod(&r.ultimo, 2u, 46u, 3u, true, -520, false, 0u);
+    r = alimentar_carga(&p, "NOD,07,00000047,+02100,10000,4"); /* simulada */
+    esperar_nod(&r.ultimo, 7u, 47u, 4u, true, 2100, true, 10000u);
+    r = alimentar_carga(&p, "NOD,02,99999999,,,5");          /* nodo caido */
+    esperar_nod(&r.ultimo, 2u, 99999999u, 5u, false, 0, false, 0u);
+    esperar_contadores(&p, 7u, 0u, 0u, 0u, 0u);
+}
+
+static void nod_invalidos(void **state) {
+    (void)state;
+    static const char *const cargas[] = {
+        "NOD,02,00000042,,,2",              /* estado 2 no existe en NOD */
+        "NOD,02,00000042,+02450,05310,2",
+        "NOD,02,00000042,+02450,05310,6",   /* estado fuera de 0..5 */
+        "NOD,02,00000042,,,6",
+        "NOD,02,00000042,+02450,05310,1",   /* valores en estado 1 */
+        "NOD,02,00000042,+02450,,5",        /* valores en estado 5 */
+        "NOD,02,00000042,,05310,5",
+        "NOD,02,00000042,,,0",              /* sin valores en estado 0 */
+        "NOD,02,00000042,+02450,,0",
+        "NOD,02,00000042,,05310,4",         /* sin temp en estado 4 */
+        "NOD,2,00000042,+02450,05310,0",    /* nodo de 1 digito */
+        "NOD,002,00000042,+02450,05310,0",  /* nodo de 3 digitos */
+        "NOD,02,0000042,+02450,05310,0",    /* seq de 7 digitos */
+        "NOD,02,00000042,02450,05310,0",    /* temp sin signo */
+        "NOD,02,00000042,+2450,05310,0",    /* temp de 4 digitos */
+        "NOD,02,00000042,+02450,10001,0",   /* hr > 100,00 % */
+        "NOD,02,00000042,+02450,10001,3",   /* tambien en estado 3 */
+        "NOD,02,00000042,+02450,05310,00",  /* estado de 2 digitos */
+        "NOD,02,00000042,+02450,05310",     /* falta un campo */
+        "NOD,02,00000042,+02450,05310,0,1", /* sobra un campo */
+        "NOD",                              /* sin campos */
+    };
+    parser_t p;
+    parser_init_nodos(&p);
+    for (size_t i = 0; i < sizeof(cargas) / sizeof(cargas[0]); i++) {
+        recibido_t r = alimentar_carga(&p, cargas[i]);
+        assert_int_equal(r.nod, 0u);
+    }
+    esperar_contadores(&p, 0u, 0u, (uint32_t)(sizeof(cargas) / sizeof(cargas[0])), 0u, 0u);
+    /* Checksum malo: se cuenta aparte y no entrega mensaje. */
+    recibido_t r = alimentar(&p, "$NOD,02,00000042,+02450,05310,0*73\r\n");
+    assert_int_equal(r.nod, 0u);
+    esperar_contadores(&p, 0u, 1u, (uint32_t)(sizeof(cargas) / sizeof(cargas[0])), 0u, 0u);
+}
+
+static void act_validos_e_invalidos(void **state) {
+    (void)state;
+    parser_t p;
+    parser_init_nodos(&p);
+    recibido_t r = alimentar(&p, "$ACT,03,1,0*78\r\n");  /* ejemplo de iot/README.md §7 */
+    assert_int_equal(r.act, 1u);
+    assert_int_equal(r.ultimo.tipo, PARSER_ACT);
+    assert_int_equal(r.ultimo.u.act.nodo, 3u);
+    assert_true(r.ultimo.u.act.encendido);
+    assert_false(r.ultimo.u.act.err);
+    r = alimentar_carga(&p, "ACT,03,0,1");
+    assert_int_equal(r.act, 1u);
+    assert_int_equal(r.ultimo.u.act.nodo, 3u);
+    assert_false(r.ultimo.u.act.encendido);
+    assert_true(r.ultimo.u.act.err);
+    esperar_contadores(&p, 2u, 0u, 0u, 0u, 0u);
+
+    static const char *const malas[] = {
+        "ACT,03,2,0", "ACT,03,1,2", "ACT,3,1,0", "ACT,003,1,0", "ACT,03,1",
+        "ACT,03,1,0,0", "ACT,03,,0", "ACT,03,1,", "ACT,0A,1,0", "ACT",
+    };
+    for (size_t i = 0; i < sizeof(malas) / sizeof(malas[0]); i++) {
+        r = alimentar_carga(&p, malas[i]);
+        assert_int_equal(r.act, 0u);
+    }
+    esperar_contadores(&p, 2u, 0u, (uint32_t)(sizeof(malas) / sizeof(malas[0])), 0u, 0u);
+    r = alimentar(&p, "$ACT,03,1,0*79\r\n");
+    assert_int_equal(r.act, 0u);
+    esperar_contadores(&p, 2u, 1u, (uint32_t)(sizeof(malas) / sizeof(malas[0])), 0u, 0u);
+}
+
+/* El parser de la UART no cambia: NOD y ACT siguen siendo tipos desconocidos
+ * (como antes de la Fase 6) y ENV/STA/BTN se decodifican igual. A la inversa,
+ * el parser de la FIFO no acepta ENV/STA/BTN: un BTN,RST por la FIFO nunca
+ * puede disparar un factory reset. */
+static void origenes_separados(void **state) {
+    (void)state;
+    parser_t u;
+    parser_init(&u);
+    recibido_t r = alimentar_carga(&u, "NOD,02,00000042,+02450,05310,0");
+    assert_int_equal(r.nod, 0u);
+    r = alimentar_carga(&u, "ACT,03,1,0");
+    assert_int_equal(r.act, 0u);
+    esperar_contadores(&u, 0u, 0u, 0u, 2u, 0u);
+    r = alimentar(&u, "$ENV,00000042,+02450,05310,0*44\r\n");
+    assert_int_equal(r.env, 1u);
+    esperar_env(&r.ultimo, 42u, true, 2450, 5310u, 0u);
+    r = alimentar_carga(&u, "STA,00003600,7,2,0.3.0,00850,02048");
+    assert_int_equal(r.sta, 1u);
+    r = alimentar(&u, "$BTN,RST*21\r\n");
+    assert_int_equal(r.btn, 1u);
+    r = alimentar_carga(&u, "NOD,02,00000042,,,2");  /* invalido para NOD: igual es desconocido */
+    esperar_contadores(&u, 3u, 0u, 0u, 3u, 0u);
+
+    parser_t n;
+    parser_init_nodos(&n);
+    r = alimentar(&n, "$ENV,00000042,+02450,05310,0*44\r\n");
+    r = alimentar_carga(&n, "STA,00003600,7,2,0.3.0,00850,02048");
+    r = alimentar(&n, "$BTN,RST*21\r\n");
+    assert_int_equal(r.btn + r.env + r.sta, 0u);
+    esperar_contadores(&n, 0u, 0u, 0u, 3u, 0u);
+}
+
 int main(void) {
     const struct CMUnitTest pruebas[] = {
         cmocka_unit_test(pu04_env_vectores_protocolo),
@@ -651,6 +791,10 @@ int main(void) {
         cmocka_unit_test(pu06_desbordamiento),
         cmocka_unit_test(pu06_reinicio_con_sta),
         cmocka_unit_test(pu06_retroceso_sin_sta),
+        cmocka_unit_test(nod_estados_validos),
+        cmocka_unit_test(nod_invalidos),
+        cmocka_unit_test(act_validos_e_invalidos),
+        cmocka_unit_test(origenes_separados),
     };
     return cmocka_run_group_tests(pruebas, NULL, NULL);
 }

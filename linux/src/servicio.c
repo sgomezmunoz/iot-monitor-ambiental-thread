@@ -80,6 +80,7 @@ int servicio_init(servicio_t *s, const servicio_params_t *p, int64_t mono_ms, ti
     s->ctx = p->ctx;
     s->reset_ops = p->reset_ops;
     parser_init(&s->parser);
+    parser_init_nodos(&s->parser_nodos);
     entrar_bringup(s);
     s->proximo_sys_ms = mono_ms;  /* primer SYS en el primer tick */
 
@@ -160,6 +161,45 @@ void servicio_bytes(servicio_t *s, const uint8_t *datos, size_t n, int64_t mono_
     }
 }
 
+/* Guarda la ultima NOD de su nodo; la tabla queda ordenada por nodo. */
+static void manejar_nod(servicio_t *s, const parser_nod_t *d, int64_t mono_ms) {
+    size_t i = 0;
+    while (i < s->n_nodos && s->nodos[i].nodo < d->nodo) i++;
+    if (i == s->n_nodos || s->nodos[i].nodo != d->nodo) {
+        if (s->n_nodos == SERVICIO_NODOS_MAX) {
+            if (!s->aviso_nodos_lleno)
+                registrar(s, "nodos: tabla llena (%u nodos); se ignora el nodo %02u",
+                          (unsigned)SERVICIO_NODOS_MAX, (unsigned)d->nodo);
+            s->aviso_nodos_lleno = true;
+            return;
+        }
+        memmove(&s->nodos[i + 1u], &s->nodos[i], (s->n_nodos - i) * sizeof(s->nodos[0]));
+        memmove(&s->ts_nodos_ms[i + 1u], &s->ts_nodos_ms[i], (s->n_nodos - i) * sizeof(s->ts_nodos_ms[0]));
+        s->n_nodos++;
+    }
+    s->nodos[i] = *d;
+    s->ts_nodos_ms[i] = mono_ms;
+}
+
+void servicio_bytes_nodos(servicio_t *s, const uint8_t *datos, size_t n, int64_t mono_ms,
+                          time_t ahora) {
+    (void)ahora;
+    while (n > 0u) {
+        parser_msg_t m;
+        parser_tipo_t t;
+        const size_t usados = parser_bloque(&s->parser_nodos, datos, n, &m, &t);
+        datos += usados;
+        n -= usados;
+        if (t == PARSER_NOD) {
+            manejar_nod(s, &m.u.nod, mono_ms);
+        } else if (t == PARSER_ACT) {
+            s->hay_act = true;
+            s->act = m.u.act;
+            s->ts_act_ms = mono_ms;
+        }
+    }
+}
+
 uint8_t servicio_estado_sistema(const servicio_t *s, int64_t mono_ms) {
     switch (s->modo) {
     case SERVICIO_RESET: return 3;
@@ -221,6 +261,10 @@ void servicio_detener(servicio_t *s) {
     registrar(s, "fin: tramas_ok=%u err_checksum=%u err_trama=%u desconocidas=%u perdidas=%u",
               (unsigned)c->tramas_ok, (unsigned)c->err_checksum, (unsigned)c->err_trama,
               (unsigned)c->desconocidas, (unsigned)c->perdidas);
+    const parser_contadores_t *k = parser_contadores(&s->parser_nodos);
+    registrar(s, "fin nodos: tramas_ok=%u err_checksum=%u err_trama=%u desconocidas=%u",
+              (unsigned)k->tramas_ok, (unsigned)k->err_checksum, (unsigned)k->err_trama,
+              (unsigned)k->desconocidas);
 }
 
 void servicio_instantanea(const servicio_t *s, int64_t mono_ms, time_t ahora,
@@ -244,6 +288,16 @@ void servicio_instantanea(const servicio_t *s, int64_t mono_ms, time_t ahora,
     out->seg_desde_ultima = s->hay_trama ? (mono_ms - s->ts_trama_ms) / 1000 : -1;
     out->hay_sta = s->hay_sta;
     if (s->hay_sta) out->stm32 = s->sta;
+    out->n_nodos = s->n_nodos;
+    for (size_t i = 0; i < s->n_nodos; i++) {
+        out->nodos[i].nod = s->nodos[i];
+        out->nodos[i].seg_desde_ultima = (mono_ms - s->ts_nodos_ms[i]) / 1000;
+    }
+    out->hay_ventilador = s->hay_act;
+    if (s->hay_act) {
+        out->ventilador = s->act;
+        out->seg_ventilador = (mono_ms - s->ts_act_ms) / 1000;
+    }
 }
 
 int servicio_plazo_ms(const servicio_t *s, int64_t mono_ms) {

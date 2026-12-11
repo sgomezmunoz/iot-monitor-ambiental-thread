@@ -102,6 +102,26 @@ static size_t dividir(const char *s, size_t n, campo_t *campos) {
     return k;
 }
 
+/* temp: signo + 5 digitos, en centesimas de grado C. */
+static bool campo_temp(campo_t c, int32_t *t) {
+    uint32_t v;
+    if (c.n != 6u || (c.s[0] != '+' && c.s[0] != '-')) return false;
+    campo_t magnitud = {c.s + 1, 5u};
+    if (!digitos_exactos(magnitud, 5u, &v)) return false;
+    *t = (c.s[0] == '-') ? -(int32_t)v : (int32_t)v;
+    return true;
+}
+
+/* hr: 5 digitos en centesimas de %. Ademas se exige hr <= 10000 (100,00 %):
+ * mas no es una humedad relativa posible, el firmware nunca lo genera
+ * (env_humidity_centi() <= 10000) y no cabria en hr_centi (uint16_t). */
+static bool campo_hr(campo_t c, uint16_t *hr) {
+    uint32_t v;
+    if (!digitos_exactos(c, 5u, &v) || v > 10000u) return false;
+    *hr = (uint16_t)v;
+    return true;
+}
+
 static bool decodificar_env(const campo_t *c, size_t k, parser_env_t *e) {
     uint32_t v;
     if (k != 4u) return false;
@@ -115,16 +135,39 @@ static bool decodificar_env(const campo_t *c, size_t k, parser_env_t *e) {
         /* Con estado != 0, temp y hr van vacios (protocolo §3). */
         return c[1].n == 0u && c[2].n == 0u;
     }
-    /* temp: signo + 5 digitos, en centesimas de grado C. */
-    if (c[1].n != 6u || (c[1].s[0] != '+' && c[1].s[0] != '-')) return false;
-    campo_t magnitud = {c[1].s + 1, 5u};
-    if (!digitos_exactos(magnitud, 5u, &v)) return false;
-    e->temp_centi = (c[1].s[0] == '-') ? -(int32_t)v : (int32_t)v;
-    /* hr: 5 digitos en centesimas de %. Ademas se exige hr <= 10000 (100,00 %):
-     * mas no es una humedad relativa posible, el firmware nunca lo genera
-     * (env_humidity_centi() <= 10000) y no cabria en hr_centi (uint16_t). */
-    if (!digitos_exactos(c[2], 5u, &v) || v > 10000u) return false;
-    e->hr_centi = (uint16_t)v;
+    return campo_temp(c[1], &e->temp_centi) && campo_hr(c[2], &e->hr_centi);
+}
+
+/* NOD (iot/README.md §7): nodo, seq, temp, hr, estado. */
+static bool decodificar_nod(const campo_t *c, size_t k, parser_nod_t *d) {
+    uint32_t v;
+    if (k != 5u) return false;
+    if (!digitos_exactos(c[0], 2u, &v)) return false;
+    d->nodo = (uint8_t)v;
+    if (!digitos_exactos(c[1], 8u, &d->seq)) return false;
+    if (!digitos_exactos(c[4], 1u, &v) || v > 5u || v == 2u) return false;
+    d->estado = (uint8_t)v;
+    d->hay_temp = c[2].n != 0u;
+    d->hay_hr = c[3].n != 0u;
+    if (d->hay_temp && !campo_temp(c[2], &d->temp_centi)) return false;
+    if (d->hay_hr && !campo_hr(c[3], &d->hr_centi)) return false;
+    switch (d->estado) {
+    case 0: case 4: return d->hay_temp && d->hay_hr;    /* valida o simulada: con valores */
+    case 1: case 5: return !d->hay_temp && !d->hay_hr;  /* sin lecturas o caido: vacios */
+    default: return true;                               /* 3: cada valor es opcional */
+    }
+}
+
+/* ACT (iot/README.md §7): nodo, v (0/1), err (0/1). */
+static bool decodificar_act(const campo_t *c, size_t k, parser_act_t *a) {
+    uint32_t v;
+    if (k != 3u) return false;
+    if (!digitos_exactos(c[0], 2u, &v)) return false;
+    a->nodo = (uint8_t)v;
+    if (!digitos_exactos(c[1], 1u, &v) || v > 1u) return false;
+    a->encendido = v == 1u;
+    if (!digitos_exactos(c[2], 1u, &v) || v > 1u) return false;
+    a->err = v == 1u;
     return true;
 }
 
@@ -142,7 +185,8 @@ static bool decodificar_sta(const campo_t *c, size_t k, parser_sta_t *s) {
 }
 
 /* Decodifica la carga util (sin '$' ni "*CS"), ya validada por checksum. */
-static decodificacion_t decodificar(const char *carga, size_t n, parser_msg_t *out) {
+static decodificacion_t decodificar(parser_origen_t origen, const char *carga, size_t n,
+                                    parser_msg_t *out) {
     /* <TIPO>: tres letras mayusculas, seguidas de ',' o del fin de la carga. */
     if (n < 3u) return DEC_TRAMA;
     for (size_t i = 0; i < 3u; i++) {
@@ -150,8 +194,14 @@ static decodificacion_t decodificar(const char *carga, size_t n, parser_msg_t *o
     }
     if (n > 3u && carga[3] != ',') return DEC_TRAMA;
 
+    /* Cada origen conoce solo sus tipos; el resto se cuenta como
+     * desconocido (la UART sigue tratando NOD/ACT como antes de la Fase 6). */
     parser_tipo_t tipo;
-    if (memcmp(carga, "ENV", 3) == 0) tipo = PARSER_ENV;
+    if (origen == PARSER_ORIGEN_NODOS) {
+        if (memcmp(carga, "NOD", 3) == 0) tipo = PARSER_NOD;
+        else if (memcmp(carga, "ACT", 3) == 0) tipo = PARSER_ACT;
+        else return DEC_DESCONOCIDA;
+    } else if (memcmp(carga, "ENV", 3) == 0) tipo = PARSER_ENV;
     else if (memcmp(carga, "STA", 3) == 0) tipo = PARSER_STA;
     else if (memcmp(carga, "BTN", 3) == 0) tipo = PARSER_BTN;
     else return DEC_DESCONOCIDA; /* incluye SYS y ACK, que van Linux -> STM32 */
@@ -167,6 +217,8 @@ static decodificacion_t decodificar(const char *carga, size_t n, parser_msg_t *o
     switch (tipo) {
     case PARSER_ENV: ok = decodificar_env(campos, k, &m.u.env); break;
     case PARSER_STA: ok = decodificar_sta(campos, k, &m.u.sta); break;
+    case PARSER_NOD: ok = decodificar_nod(campos, k, &m.u.nod); break;
+    case PARSER_ACT: ok = decodificar_act(campos, k, &m.u.act); break;
     default: ok = (k == 1u && campos[0].n == 3u && memcmp(campos[0].s, "RST", 3) == 0); break;
     }
     if (!ok) return DEC_TRAMA;
@@ -235,7 +287,7 @@ static parser_tipo_t procesar_linea(parser_t *p, parser_msg_t *out) {
         return PARSER_NADA;
     }
     parser_msg_t m;
-    switch (decodificar(carga, n, &m)) {
+    switch (decodificar(p->origen, carga, n, &m)) {
     case DEC_DESCONOCIDA:
         p->cont.desconocidas++;
         return PARSER_NADA;
@@ -253,7 +305,13 @@ static parser_tipo_t procesar_linea(parser_t *p, parser_msg_t *out) {
 }
 
 void parser_init(parser_t *p) {
-    if (p) memset(p, 0, sizeof(*p));
+    if (p) memset(p, 0, sizeof(*p));  /* origen = PARSER_ORIGEN_STM32 */
+}
+
+void parser_init_nodos(parser_t *p) {
+    if (!p) return;
+    memset(p, 0, sizeof(*p));
+    p->origen = PARSER_ORIGEN_NODOS;
 }
 
 parser_tipo_t parser_byte(parser_t *p, uint8_t b, parser_msg_t *out) {

@@ -266,6 +266,31 @@ void web_json_estado(web_buf_t *b, const servicio_instantanea_t *e) {
     json_seg(b, e->seg_desde_ultima);
     web_buf_add(b, "},\"stm32\":");
     json_sta(b, e->hay_sta, &e->stm32);
+    /* Fase 6: nodos Thread y ventilador (por la FIFO del puente IoT). */
+    web_buf_add(b, ",\"nodos\":[");
+    for (size_t i = 0; i < e->n_nodos && i < SERVICIO_NODOS_MAX; i++) {
+        const parser_nod_t *d = &e->nodos[i].nod;
+        web_buf_printf(b, "%s{\"nodo\":%u,\"estado\":%u,\"temp_c\":", i == 0u ? "" : ",",
+                       (unsigned)d->nodo, (unsigned)d->estado);
+        if (d->hay_temp) web_json_centi(b, d->temp_centi);
+        else web_buf_add(b, "null");
+        web_buf_add(b, ",\"hr\":");
+        if (d->hay_hr) web_json_centi(b, (int32_t)d->hr_centi);
+        else web_buf_add(b, "null");
+        web_buf_printf(b, ",\"seq\":%u,\"seg_desde_ultima\":", (unsigned)d->seq);
+        json_seg(b, e->nodos[i].seg_desde_ultima);
+        web_buf_add(b, "}");
+    }
+    web_buf_add(b, "],\"ventilador\":");
+    if (!e->hay_ventilador) {
+        web_buf_add(b, "null");
+    } else {
+        web_buf_printf(b, "{\"nodo\":%u,\"encendido\":%s,\"err\":%s,\"seg_desde_ultima\":",
+                       (unsigned)e->ventilador.nodo, e->ventilador.encendido ? "true" : "false",
+                       e->ventilador.err ? "true" : "false");
+        json_seg(b, e->seg_ventilador);
+        web_buf_add(b, "}");
+    }
     web_buf_add(b, "}");
 }
 

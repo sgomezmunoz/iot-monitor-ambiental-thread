@@ -110,7 +110,7 @@ static void json_estado_sin_datos_y_con_datos(void **state) {
         "{\"ts\":1795770000,\"estado_sistema\":0,\"nombre\":null,"
         "\"medicion\":{\"valida\":false,\"temp_c\":null,\"hr\":null,\"estado_sensor\":null,\"seq\":null},"
         "\"uart\":{\"tramas_ok\":0,\"err_checksum\":0,\"err_trama\":0,\"desconocidas\":0,\"perdidas\":0,"
-        "\"seg_desde_ultima\":null},\"stm32\":null}");
+        "\"seg_desde_ultima\":null},\"stm32\":null,\"nodos\":[],\"ventilador\":null}");
     web_buf_liberar(&b);
 
     /* Ejemplo de interfaces.md §2, con "nombre". */
@@ -136,7 +136,8 @@ static void json_estado_sin_datos_y_con_datos(void **state) {
         "\"medicion\":{\"valida\":true,\"temp_c\":24.50,\"hr\":53.10,\"estado_sensor\":0,\"seq\":42},"
         "\"uart\":{\"tramas_ok\":1200,\"err_checksum\":0,\"err_trama\":0,\"desconocidas\":0,\"perdidas\":0,"
         "\"seg_desde_ultima\":0},\"stm32\":{\"uptime_s\":3600,\"err_i2c\":0,\"causa_reset\":0,"
-        "\"fw\":\"0.1.0\",\"lazo_max_us\":850,\"pila_libre_b\":2048}}");
+        "\"fw\":\"0.1.0\",\"lazo_max_us\":850,\"pila_libre_b\":2048},"
+        "\"nodos\":[],\"ventilador\":null}");
     web_buf_liberar(&b);
 
     /* ENV invalida: temp_c y hr en null, estado y seq presentes. */
@@ -145,6 +146,47 @@ static void json_estado_sin_datos_y_con_datos(void **state) {
     web_buf_init(&b);
     web_json_estado(&b, &e);
     assert_non_null(strstr(b.p, "\"medicion\":{\"valida\":false,\"temp_c\":null,\"hr\":null,\"estado_sensor\":1,\"seq\":42}"));
+    web_buf_liberar(&b);
+}
+
+/* Fase 6: nodos Thread y ventilador (interfaces.md §2). */
+static void json_estado_nodos_y_ventilador(void **state) {
+    (void)state;
+    servicio_instantanea_t e;
+    memset(&e, 0, sizeof(e));
+    e.ts = T0;
+    e.seg_desde_ultima = -1;
+    e.n_nodos = 3;
+    e.nodos[0].nod = (parser_nod_t){ .nodo = 2, .seq = 42, .estado = 0, .hay_temp = true,
+                                     .temp_centi = 2450, .hay_hr = true, .hr_centi = 5310 };
+    e.nodos[0].seg_desde_ultima = 1;
+    e.nodos[1].nod = (parser_nod_t){ .nodo = 4, .seq = 7, .estado = 3, .hay_temp = true,
+                                     .temp_centi = -520 };
+    e.nodos[1].seg_desde_ultima = 0;
+    e.nodos[2].nod = (parser_nod_t){ .nodo = 5, .seq = 99999999, .estado = 5 };
+    e.nodos[2].seg_desde_ultima = 61;
+    e.hay_ventilador = true;
+    e.ventilador = (parser_act_t){ .nodo = 3, .encendido = true, .err = false };
+    e.seg_ventilador = 4;
+    web_buf_t b;
+    web_buf_init(&b);
+    web_json_estado(&b, &e);
+    assert_string_equal(b.p,
+        "{\"ts\":1795770000,\"estado_sistema\":0,\"nombre\":null,"
+        "\"medicion\":{\"valida\":false,\"temp_c\":null,\"hr\":null,\"estado_sensor\":null,\"seq\":null},"
+        "\"uart\":{\"tramas_ok\":0,\"err_checksum\":0,\"err_trama\":0,\"desconocidas\":0,\"perdidas\":0,"
+        "\"seg_desde_ultima\":null},\"stm32\":null,"
+        "\"nodos\":[{\"nodo\":2,\"estado\":0,\"temp_c\":24.50,\"hr\":53.10,\"seq\":42,\"seg_desde_ultima\":1},"
+        "{\"nodo\":4,\"estado\":3,\"temp_c\":-5.20,\"hr\":null,\"seq\":7,\"seg_desde_ultima\":0},"
+        "{\"nodo\":5,\"estado\":5,\"temp_c\":null,\"hr\":null,\"seq\":99999999,\"seg_desde_ultima\":61}],"
+        "\"ventilador\":{\"nodo\":3,\"encendido\":true,\"err\":false,\"seg_desde_ultima\":4}}");
+    web_buf_liberar(&b);
+
+    e.ventilador = (parser_act_t){ .nodo = 3, .encendido = false, .err = true };
+    web_buf_init(&b);
+    web_json_estado(&b, &e);
+    assert_non_null(strstr(b.p,
+        ",\"ventilador\":{\"nodo\":3,\"encendido\":false,\"err\":true,\"seg_desde_ultima\":4}}"));
     web_buf_liberar(&b);
 }
 
@@ -357,6 +399,7 @@ int main(void) {
         cmocka_unit_test(json_centesimas),
         cmocka_unit_test(buf_crece),
         cmocka_unit_test(json_estado_sin_datos_y_con_datos),
+        cmocka_unit_test(json_estado_nodos_y_ventilador),
         cmocka_unit_test(json_config_sin_hash),
         cmocka_unit_test(json_errores_por_campo),
         cmocka_unit_test(form_decodifica),

@@ -142,6 +142,15 @@ static void trama(sim_t *x, const char *carga) {
     servicio_bytes(&x->s, (const uint8_t *)b, (size_t)n, x->ms, pared(x));
 }
 
+/* Trama por la FIFO de nodos (puente Thread). */
+static void trama_nodos(sim_t *x, const char *carga) {
+    uint8_t cs = 0;
+    for (const char *p = carga; *p; p++) cs ^= (uint8_t)*p;
+    char b[80];
+    int n = snprintf(b, sizeof(b), "$%s*%02X\r\n", carga, cs);
+    servicio_bytes_nodos(&x->s, (const uint8_t *)b, (size_t)n, x->ms, pared(x));
+}
+
 static void crudo(sim_t *x, const char *b) {
     servicio_bytes(&x->s, (const uint8_t *)b, strlen(b), x->ms, pared(x));
 }
@@ -492,6 +501,87 @@ static void instantanea_publica_el_estado(void **state) {
     assert_int_equal(e.medicion.temp_centi, 0);
 }
 
+/* Fase 6: NOD/ACT por la FIFO, separados del flujo UART del STM32. */
+static void nodos_y_ventilador(void **state) {
+    (void)state;
+    configurar_equipo();
+    sim_t x;
+    sim_init(&x, NULL);
+    servicio_instantanea_t e;
+    servicio_instantanea(&x.s, 0, T0, &e);
+    assert_int_equal(e.n_nodos, 0u);
+    assert_false(e.hay_ventilador);
+
+    trama_nodos(&x, "NOD,05,00000007,,,5");
+    trama_nodos(&x, "NOD,02,00000042,+02450,05310,0");
+    avanzar(&x, 2000);
+    trama_nodos(&x, "ACT,03,1,0");
+    servicio_instantanea(&x.s, x.ms, pared(&x), &e);
+    assert_int_equal(e.n_nodos, 2u);
+    /* Ordenados por numero de nodo. */
+    assert_int_equal(e.nodos[0].nod.nodo, 2u);
+    assert_int_equal(e.nodos[0].nod.estado, 0u);
+    assert_int_equal(e.nodos[0].nod.seq, 42u);
+    assert_true(e.nodos[0].nod.hay_temp);
+    assert_int_equal(e.nodos[0].nod.temp_centi, 2450);
+    assert_int_equal(e.nodos[0].nod.hr_centi, 5310u);
+    assert_int_equal(e.nodos[0].seg_desde_ultima, 2);
+    assert_int_equal(e.nodos[1].nod.nodo, 5u);
+    assert_int_equal(e.nodos[1].nod.estado, 5u);
+    assert_false(e.nodos[1].nod.hay_temp);
+    assert_true(e.hay_ventilador);
+    assert_int_equal(e.ventilador.nodo, 3u);
+    assert_true(e.ventilador.encendido);
+    assert_false(e.ventilador.err);
+    assert_int_equal(e.seg_ventilador, 0);
+
+    /* La ultima NOD de un nodo reemplaza a la anterior. */
+    trama_nodos(&x, "NOD,02,00000043,,,1");
+    trama_nodos(&x, "ACT,03,0,1");
+    avanzar(&x, 1000);
+    servicio_instantanea(&x.s, x.ms, pared(&x), &e);
+    assert_int_equal(e.n_nodos, 2u);
+    assert_int_equal(e.nodos[0].nod.estado, 1u);
+    assert_false(e.nodos[0].nod.hay_temp);
+    assert_int_equal(e.nodos[0].seg_desde_ultima, 1);
+    assert_false(e.ventilador.encendido);
+    assert_true(e.ventilador.err);
+    assert_int_equal(e.seg_ventilador, 1);
+
+    /* El flujo del STM32 no se entera: ni contadores UART, ni medicion, ni
+     * seg_desde_ultima; un BTN,RST por la FIFO no dispara el reset. */
+    trama_nodos(&x, "ENV,00000001,+02000,04000,0");
+    trama_nodos(&x, "BTN,RST");
+    servicio_instantanea(&x.s, x.ms, pared(&x), &e);
+    assert_false(e.hay_env);
+    assert_int_equal(e.uart.tramas_ok, 0u);
+    assert_int_equal(e.uart.desconocidas, 0u);
+    assert_int_equal(e.seg_desde_ultima, -1);
+    assert_int_equal(servicio_modo(&x.s), SERVICIO_NORMAL);
+    assert_int_equal(contar_tx("ACK,RST", 0), 0u);
+
+    /* Y a la inversa: NOD por la UART no es un nodo (sigue siendo desconocida). */
+    trama(&x, "NOD,04,00000001,+02000,04000,0");
+    servicio_instantanea(&x.s, x.ms, pared(&x), &e);
+    assert_int_equal(e.n_nodos, 2u);
+    assert_int_equal(e.uart.desconocidas, 1u);
+
+    /* Tabla llena: los nodos de mas se ignoran y se avisa una sola vez. */
+    for (unsigned i = 10; i < 10u + SERVICIO_NODOS_MAX + 2u; i++) {
+        char c[48];
+        snprintf(c, sizeof(c), "NOD,%02u,00000001,,,1", i);
+        trama_nodos(&x, c);
+    }
+    servicio_instantanea(&x.s, x.ms, pared(&x), &e);
+    assert_int_equal(e.n_nodos, SERVICIO_NODOS_MAX);
+    unsigned avisos = 0;
+    for (size_t i = 0; i < g_cap.n_log; i++) avisos += strstr(g_cap.log[i], "nodos: tabla llena") != NULL;
+    assert_int_equal(avisos, 1u);
+    trama_nodos(&x, "NOD,02,00000044,+02100,05000,0");  /* los conocidos se siguen actualizando */
+    servicio_instantanea(&x.s, x.ms, pared(&x), &e);
+    assert_int_equal(e.nodos[0].nod.seq, 44u);
+}
+
 static void plazo_de_poll(void **state) {
     (void)state;
     sim_t x;
@@ -519,6 +609,7 @@ int main(void) {
         cmocka_unit_test_setup(aplicar_config_pasa_a_normal, antes),
         cmocka_unit_test_setup(instantanea_publica_el_estado, antes),
         cmocka_unit_test_setup(plazo_de_poll, antes),
+        cmocka_unit_test_setup(nodos_y_ventilador, antes),
     };
     return cmocka_run_group_tests_name("servicio", pruebas, preparar, terminar);
 }

@@ -29,6 +29,7 @@
 #define SERVICIO_SYS_PERIODO_MS 1000   /* RF-13: SYS cada 1 s */
 #define SERVICIO_SYS3_MS        2000   /* SYS,3 visible 2 s (LED a 5 Hz) */
 #define SERVICIO_DIR_MAX        256u
+#define SERVICIO_NODOS_MAX      8u     /* nodos Thread distintos que se recuerdan */
 
 typedef enum {
     SERVICIO_BRINGUP = 0,  /* sin configuracion: SYS,0, sin historial ni alarmas */
@@ -47,6 +48,12 @@ typedef struct {
     void *ctx;
     const reset_fs_ops_t *reset_ops;     /* NULL: POSIX */
 } servicio_params_t;
+
+/* Ultima NOD de un nodo Thread y su antiguedad (para la instantanea). */
+typedef struct {
+    parser_nod_t nod;
+    int64_t seg_desde_ultima;
+} servicio_nodo_t;
 
 /* Estado interno (tratarlo como opaco). */
 typedef struct {
@@ -72,6 +79,17 @@ typedef struct {
     bool hay_trama;
     int64_t ts_trama_ms;
 
+    /* Nodos Thread por la FIFO del puente IoT (Fase 6), aparte de la UART:
+     * no tocan medicion, alarmas, historial ni contadores UART. */
+    parser_t parser_nodos;
+    size_t n_nodos;                      /* ordenados por numero de nodo */
+    parser_nod_t nodos[SERVICIO_NODOS_MAX];
+    int64_t ts_nodos_ms[SERVICIO_NODOS_MAX];
+    bool aviso_nodos_lleno;
+    bool hay_act;
+    parser_act_t act;
+    int64_t ts_act_ms;
+
     int64_t fin_reset_ms;
     bool reset_incompleto;
     int64_t proximo_sys_ms;
@@ -92,6 +110,11 @@ typedef struct {
     int64_t seg_desde_ultima;            /* -1 si nunca llego una trama */
     bool hay_sta;
     parser_sta_t stm32;
+    size_t n_nodos;                      /* "nodos", por numero de nodo */
+    servicio_nodo_t nodos[SERVICIO_NODOS_MAX];
+    bool hay_ventilador;                 /* false: "ventilador": null */
+    parser_act_t ventilador;             /* ultima ACT */
+    int64_t seg_ventilador;
 } servicio_instantanea_t;
 
 /* Arranque: si existe reset.pending completa el reset ANTES de todo lo
@@ -101,6 +124,12 @@ int servicio_init(servicio_t *s, const servicio_params_t *p, int64_t mono_ms, ti
 
 /* Bytes recibidos por la UART. */
 void servicio_bytes(servicio_t *s, const uint8_t *datos, size_t n, int64_t mono_ms, time_t ahora);
+
+/* Bytes recibidos por la FIFO de nodos (tramas NOD y ACT del puente IoT).
+ * Solo actualiza la tabla de nodos y el ventilador; cualquier otro tipo
+ * (incluido BTN,RST) se cuenta como desconocido y se ignora. */
+void servicio_bytes_nodos(servicio_t *s, const uint8_t *datos, size_t n, int64_t mono_ms,
+                          time_t ahora);
 
 /* Llamarlo en cada vuelta del lazo (al menos una vez por segundo): latido
  * SYS, cierre de intervalos del historial y fin del reset. */

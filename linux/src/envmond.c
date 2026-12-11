@@ -3,14 +3,16 @@
  *
  * Un hilo de servicio + hilos HTTP de CivetWeb con mutex (decision de
  * Mateo). Este hilo ejecuta el lazo poll(): UART no bloqueante, signalfd
- * para SIGTERM/SIGINT, el eventfd del puente (pedidos de la web) y un plazo
- * hasta el siguiente latido SYS. Es el unico dueno del estado: toda la
+ * para SIGTERM/SIGINT, el eventfd del puente (pedidos de la web), la FIFO
+ * de nodos Thread (tramas NOD/ACT del puente IoT, Fase 6) y un plazo hasta
+ * el siguiente latido SYS. Es el unico dueno del estado: toda la
  * logica vive en servicio.c; los hilos HTTP solo leen la vista publicada y
  * dejan pedidos en el puente.
  */
 #define _GNU_SOURCE
 
 #include <errno.h>
+#include <fcntl.h>
 #include <getopt.h>
 #include <poll.h>
 #include <signal.h>
@@ -18,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/signalfd.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -39,6 +42,9 @@ static const char *const CONFIG_DEFECTO = "/etc/envmon";
 static const char *const DATOS_DEFECTO = "/var/lib/envmon";
 static const char *const WWW_DEFECTO = "/usr/share/envmon/www";
 static const char *const PUERTO_DEFECTO = "80";
+/* Escribe iot/tools/puente_iot.py --fifo; /run/envmon lo crea systemd
+ * (RuntimeDirectory=envmon, grupo envmon con escritura). */
+static const char *const NODOS_DEFECTO = "/run/envmon/nodos";
 
 typedef struct {
     uart_t uart;
@@ -59,14 +65,51 @@ static void tx_uart(void *ctx, const char *carga) {
 static void uso(FILE *f) {
     fprintf(f,
             "uso: envmond [--uart RUTA] [--config-dir DIR] [--data-dir DIR]\n"
-            "             [--http-puerto N] [--www-dir DIR]\n"
+            "             [--http-puerto N] [--www-dir DIR] [--fifo-nodos RUTA]\n"
             "  --uart RUTA        puerto serie hacia el STM32 (por defecto %s)\n"
             "  --config-dir DIR   configuracion y reset.pending (por defecto %s)\n"
             "  --data-dir DIR     historial CSV (por defecto %s)\n"
             "  --http-puerto N    puerto HTTP (por defecto %s; 0 = sin web)\n"
             "  --www-dir DIR      paginas web (por defecto %s)\n"
+            "  --fifo-nodos RUTA  FIFO con tramas NOD/ACT del puente IoT (por defecto %s;\n"
+            "                     \"\" = sin nodos). Se crea con modo 0660 si falta.\n"
             "  --version          muestra la version\n",
-            UART_DEFECTO, CONFIG_DEFECTO, DATOS_DEFECTO, PUERTO_DEFECTO, WWW_DEFECTO);
+            UART_DEFECTO, CONFIG_DEFECTO, DATOS_DEFECTO, PUERTO_DEFECTO, WWW_DEFECTO, NODOS_DEFECTO);
+}
+
+/* FIFO de nodos: se crea si falta (0660, el puente IoT escribe como grupo
+ * envmon) y se abre O_RDWR | O_NONBLOCK: al tener este proceso tambien el
+ * extremo de escritura, poll() no da POLLHUP en bucle cuando el puente
+ * cierra, y open() no bloquea esperando un escritor. Si no se puede, se
+ * avisa una vez y envmond sigue sin nodos (el flujo UART no depende de esto).
+ * Devuelve el descriptor o -1. */
+static int abrir_fifo_nodos(const char *ruta) {
+    if (ruta[0] == '\0') return -1;
+    bool creada = false;
+    if (mkfifo(ruta, 0660) == 0) creada = true;
+    else if (errno != EEXIST) {
+        fprintf(stderr, "envmond: nodos: no se pudo crear la FIFO %s (%s); sigue sin nodos\n", ruta,
+                strerror(errno));
+        return -1;
+    }
+    const int fd = open(ruta, O_RDWR | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) {
+        fprintf(stderr, "envmond: nodos: no se pudo abrir %s (%s); sigue sin nodos\n", ruta,
+                strerror(errno));
+        return -1;
+    }
+    struct stat st;
+    if (fstat(fd, &st) != 0 || !S_ISFIFO(st.st_mode)) {
+        fprintf(stderr, "envmond: nodos: %s no es una FIFO; sigue sin nodos\n", ruta);
+        close(fd);
+        return -1;
+    }
+    /* mkfifo() aplica la umask (0022 por defecto): se fija 0660 explicito. */
+    if (creada && fchmod(fd, 0660) != 0)
+        fprintf(stderr, "envmond: nodos: no se pudo fijar el modo 0660 de %s (%s)\n", ruta,
+                strerror(errno));
+    fprintf(stderr, "envmond: nodos: leyendo %s\n", ruta);
+    return fd;
 }
 
 static void falla_uart(contexto_t *c, int64_t *reabrir, const char *que) {
@@ -141,24 +184,27 @@ int main(int argc, char **argv) {
     const char *dir_datos = DATOS_DEFECTO;
     const char *dir_www = WWW_DEFECTO;
     const char *puerto = PUERTO_DEFECTO;
+    const char *ruta_nodos = NODOS_DEFECTO;
     static const struct option opciones[] = {
         { "uart", required_argument, NULL, 'u' },
         { "config-dir", required_argument, NULL, 'c' },
         { "data-dir", required_argument, NULL, 'd' },
         { "http-puerto", required_argument, NULL, 'p' },
         { "www-dir", required_argument, NULL, 'w' },
+        { "fifo-nodos", required_argument, NULL, 'n' },
         { "version", no_argument, NULL, 'V' },
         { "help", no_argument, NULL, 'h' },
         { NULL, 0, NULL, 0 },
     };
     int op;
-    while ((op = getopt_long(argc, argv, "u:c:d:p:w:Vh", opciones, NULL)) != -1) {
+    while ((op = getopt_long(argc, argv, "u:c:d:p:w:n:Vh", opciones, NULL)) != -1) {
         switch (op) {
         case 'u': ruta_uart = optarg; break;
         case 'c': dir_config = optarg; break;
         case 'd': dir_datos = optarg; break;
         case 'p': puerto = optarg; break;
         case 'w': dir_www = optarg; break;
+        case 'n': ruta_nodos = optarg; break;
         case 'V': puts("envmond " ENVMOND_VERSION); return 0;
         case 'h': uso(stdout); return 0;
         default: uso(stderr); return 2;
@@ -199,6 +245,7 @@ int main(int argc, char **argv) {
 
     int64_t reabrir = 0;
     if (uart_abrir(&c.uart, ruta_uart) != 0) falla_uart(&c, &reabrir, "no se pudo abrir");
+    int fd_nodos = abrir_fifo_nodos(ruta_nodos);
 
     bool salir = false;
     while (!salir) {
@@ -220,14 +267,20 @@ int main(int argc, char **argv) {
 
         int plazo = servicio_plazo_ms(&s, t);
         if (!uart_abierto(&c.uart) && reabrir - t < plazo) plazo = (int)(reabrir - t > 0 ? reabrir - t : 0);
-        struct pollfd pfd[3] = { { .fd = sfd, .events = POLLIN },
+        struct pollfd pfd[4] = { { .fd = sfd, .events = POLLIN },
                                  { .fd = puente_fd(&p), .events = POLLIN },
-                                 { .fd = -1 } };
+                                 { .fd = -1 }, { .fd = -1 } };
         nfds_t n = 2;
+        int i_uart = -1, i_nodos = -1;
         if (uart_abierto(&c.uart)) {
-            pfd[2].fd = c.uart.fd;
-            pfd[2].events = (short)(POLLIN | (uart_tx_pendiente(&c.uart) ? POLLOUT : 0));
-            n = 3;
+            i_uart = (int)n++;
+            pfd[i_uart].fd = c.uart.fd;
+            pfd[i_uart].events = (short)(POLLIN | (uart_tx_pendiente(&c.uart) ? POLLOUT : 0));
+        }
+        if (fd_nodos >= 0) {
+            i_nodos = (int)n++;
+            pfd[i_nodos].fd = fd_nodos;
+            pfd[i_nodos].events = POLLIN;
         }
         if (poll(pfd, n, plazo) < 0) {
             if (errno == EINTR) continue;
@@ -240,8 +293,8 @@ int main(int argc, char **argv) {
                 fprintf(stderr, "envmond: senal %u, deteniendo\n", (unsigned)si.ssi_signo);
             salir = true;
         }
-        if (n == 3 && pfd[2].revents != 0) {
-            const short ev = pfd[2].revents;
+        if (i_uart >= 0 && pfd[i_uart].revents != 0) {
+            const short ev = pfd[i_uart].revents;
             bool fallo = false;
             if (ev & POLLIN) {
                 uint8_t buf[512];
@@ -257,6 +310,23 @@ int main(int argc, char **argv) {
             }
             if (fallo) falla_uart(&c, &reabrir, "el puerto fallo");
         }
+        if (i_nodos >= 0 && pfd[i_nodos].revents != 0) {
+            const short ev = pfd[i_nodos].revents;
+            ssize_t r = 0;
+            if (ev & POLLIN) {
+                uint8_t buf[512];
+                while ((r = read(fd_nodos, buf, sizeof(buf))) > 0)
+                    servicio_bytes_nodos(&s, buf, (size_t)r, ahora_ms(), time(NULL));
+                if (r < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) r = 0;
+            }
+            /* Con O_RDWR no hay POLLHUP; cualquier otro error deja sin nodos. */
+            if (r < 0 || (ev & (POLLERR | POLLNVAL))) {
+                fprintf(stderr, "envmond: nodos: la FIFO fallo (%s); sigue sin nodos\n",
+                        r < 0 ? strerror(errno) : "POLLERR");
+                close(fd_nodos);
+                fd_nodos = -1;
+            }
+        }
         if (pfd[1].revents & POLLIN) {
             atender_puente(&p, &s);
             publicar(&p, &s, &c.uart);  /* la web ve el cambio de inmediato */
@@ -266,6 +336,7 @@ int main(int argc, char **argv) {
     http_detener(http);  /* primero los hilos HTTP: ya nadie usa el puente */
     servicio_detener(&s);
     uart_cerrar(&c.uart);
+    if (fd_nodos >= 0) close(fd_nodos);
     puente_destruir(&p);
     close(sfd);
     return 0;

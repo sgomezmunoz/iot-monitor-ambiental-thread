@@ -19,7 +19,7 @@ Group=envmon
 SupplementaryGroups=dialout
 Environment=ENVMOND_UART=/dev/serial0
 ExecStart=/usr/bin/envmond --uart ${ENVMOND_UART} --config-dir /etc/envmon --data-dir /var/lib/envmon \
-          --http-puerto 80 --www-dir /usr/share/envmon/www
+          --http-puerto 80 --www-dir /usr/share/envmon/www --fifo-nodos /run/envmon/nodos
 Restart=always
 RestartSec=1
 
@@ -33,6 +33,15 @@ StateDirectoryMode=0750
 ConfigurationDirectory=envmon
 ConfigurationDirectoryMode=0750
 ReadWritePaths=/etc/envmon /var/lib/envmon
+# /run/envmon: FIFO de nodos Thread (Fase 6). RuntimeDirectory lo crea con
+# dueno envmon:envmon y lo deja escribible bajo ProtectSystem=strict (no hace
+# falta en ReadWritePaths). Modo 0770: el puente IoT (iot/tools/puente_iot.py
+# --fifo /run/envmon/nodos) escribe si su usuario esta en el grupo envmon.
+# envmond crea ahi la FIFO "nodos" con modo 0660. Se conserva en los
+# reinicios (Restart=always) para que el puente no pierda la ruta.
+RuntimeDirectory=envmon
+RuntimeDirectoryMode=0770
+RuntimeDirectoryPreserve=restart
 
 # Solo dos capacidades, como usuario envmon (systemd.exec(5): las ambient
 # capabilities se conservan al cambiar de usuario):

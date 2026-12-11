@@ -266,6 +266,26 @@ journalctl -u envmond -f                    # log del servicio
 La unidad usa `Restart=always`, `RestartSec=1` y `StartLimitIntervalSec=0`
 (PI-07: reinicio en ≤ 5 s tras `kill -9`), usuario `envmon` sin privilegios,
 `NoNewPrivileges=yes` y `ProtectSystem=strict`; solo `/etc/envmon` y
-`/var/lib/envmon` son escribibles. Antes de habilitarla, confirmar que la UART
+`/var/lib/envmon` son escribibles (más `/run/envmon`, ver abajo). Antes de habilitarla, confirmar que la UART
 elegida no es la consola (`/proc/cmdline` sin `console=serial0`) y que ningún
 `serial-getty` la usa.
+
+### Nodos Thread (Fase 6): FIFO `--fifo-nodos`
+
+`envmond --fifo-nodos RUTA` (por defecto `/run/envmon/nodos`; `""` la
+desactiva) lee las tramas `NOD`/`ACT` del puente IoT
+([iot/README.md](../iot/README.md) §5 y §7) y las publica en `nodos` y
+`ventilador` de `GET /api/estado` ([interfaces.md](../docs/interfaces.md) §2).
+Usa un segundo parser, separado del de la UART: el flujo del STM32 no cambia
+(por la UART, `NOD`/`ACT` siguen contando como `desconocidas`; por la FIFO,
+`ENV`/`STA`/`BTN` se ignoran).
+
+- La unidad crea `/run/envmon` (`RuntimeDirectory=envmon`, `envmon:envmon`,
+  `0770`, conservado en los reinicios del servicio).
+- `envmond` crea la FIFO con modo `0660` si falta y la abre en lectura y
+  escritura sin bloqueo: arranca sin esperar al puente y no recibe `POLLHUP`
+  cuando el puente cierra. Si no puede crearla o abrirla, lo registra una vez
+  y sigue sin nodos.
+- El puente escribe si su usuario está en el grupo `envmon`
+  (`usermod -aG envmon <usuario>` y volver a iniciar sesión):
+  `python3 iot/tools/puente_iot.py ... --fifo /run/envmon/nodos`.
